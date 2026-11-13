@@ -22,18 +22,28 @@ const App: React.FC = () => {
       return;
     }
 
-    if (!isConnect) {
-      connect(nexo)
-        .then(async () => {
-          setIsConnect(true);
-          iAmReady(nexo);
-        })
-        .catch((e) => {
-          console.log(e);
-          setIsConnect(false);
-        });
+    if (isConnect) {
+      return;
     }
-  }, []);
+
+    let cancelled = false;
+
+    connect(nexo)
+      .then(async () => {
+        if (cancelled) return;
+        setIsConnect(true);
+        iAmReady(nexo);
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        console.log(e);
+        setIsConnect(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isConnect]);
   if (!isConnect)
     return (
       <Box

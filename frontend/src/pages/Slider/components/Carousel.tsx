@@ -5,19 +5,32 @@ import SliderDataProvider from '../dataprovider/SliderDataProvider';
 import StrategyCarouselForm from '../components/Extras/StrategyCarouselForm';
 import DesingGeneral from '../components/Extras/DesingGeneral';
 import { ISliderDesingVrein, ITagVrein } from '../slider.types';
+import { SliderDataProviderChildrenProps } from '../slider.types';
 import { DEFAULT_SLIDER_CONFIG, STRATEGY_TABS } from '../utils/multistrategyconfig';
 
 interface CarouselSectionProps {
   globalHash: string;
 }
 
-const CarouselSection: React.FC<CarouselSectionProps> = ({
-  globalHash,
-}) => {
+type CarouselContentProps = CarouselSectionProps & SliderDataProviderChildrenProps;
 
+const CarouselContent: React.FC<CarouselContentProps> = ({
+  globalHash,
+  strategies,
+  design,
+  isLoadingStrategies,
+  onSaveStrategy,
+  onSaveDesign,
+}) => {
   const [config, setConfig] = useState<ISliderDesingVrein>(
     DEFAULT_SLIDER_CONFIG,
   );
+
+  useEffect(() => {
+    if (design?.settings) {
+      setConfig(design.settings);
+    }
+  }, [design?.settings]);
 
   const updateCucarda = (id: string, patch: Partial<ITagVrein>) => {
     setConfig((prev) => {
@@ -96,103 +109,95 @@ const CarouselSection: React.FC<CarouselSectionProps> = ({
     }));
   };
 
+  const handleSaveDesign = async () => {
+    await onSaveDesign({
+      hash: globalHash,
+      settings: config,
+    });
+  };
+
   return (
-    <SliderDataProvider>
-      {({
-        strategies,
-        design,
-        isLoadingStrategies,
-        isLoadingDesign,
-        onSaveStrategy,
-        onSaveDesign,
-      }) => {
+    <Tabs preSelectedTab={0}>
+      <Tabs.Item label="Estrategias">
+        {!globalHash.trim() ? (
+          <Box mt="4">
+            <Alert appearance="danger" title="Error">
+              Por favor ingresa un hash
+            </Alert>
+          </Box>
+        ) : (
+          <Box mt="4">
+            <Card>
+              <Card.Body>
+                <Box display="flex" flexDirection="column" gap="2">
+                  <Title as="h3">
+                    Configuración de Recomendaciones
+                  </Title>
 
-        useEffect(() => {
-          if (design?.settings) {
-            setConfig(design.settings);
-          }
-        }, [design?.settings]);
+                  <Text color="neutral-textLow">
+                    Configura las recomendaciones para cada tipo de página.
+                  </Text>
 
-        const handleSaveDesign = async () => {
-          await onSaveDesign({
-            hash: globalHash,
-            settings: config,
-          });
-        };
+                  <Alert
+                    appearance="primary"
+                    title="Guía Configuración"
+                  >
+                    <Text color="primary-textLow">
+                      Configurar las recomendaciones para cada tipo
+                      de página:
+                    </Text>
 
-        return (
-          <Tabs preSelectedTab={0}>
-            <Tabs.Item label="Estrategias">
-              {!globalHash.trim() ? (
-                <Box mt="4">
-                  <Alert appearance="danger" title="Error">
-                    Por favor ingresa un hash
+                    <Text color="primary-textLow">
+                      Los slots o posiciones, son los lugares disponibles para
+                      carruseles.
+                    </Text>
                   </Alert>
                 </Box>
-              ) : (
-                <Box mt="4">
-                  <Card>
-                    <Card.Body>
-                      <Box display="flex" flexDirection="column" gap="2">
-                        <Title as="h3">
-                          Configuración de Recomendaciones
-                        </Title>
+              </Card.Body>
+            </Card>
+            <Tabs preSelectedTab={0}>
+              {STRATEGY_TABS.map((tab) => (
+                <Tabs.Item
+                  key={tab.type}
+                  label={tab.label}
+                >
+                  <StrategyCarouselForm
+                    strategyType={tab.type}
+                    config={strategies?.strategies?.[tab.type]}
+                    noSearchConfig={strategies?.strategies?.no_search}
+                    description={tab.description}
+                    isLoading={isLoadingStrategies}
+                    onSave={onSaveStrategy}
+                    globalHash={globalHash}
+                  />
+                </Tabs.Item>
+              ))}
+            </Tabs>
+          </Box>
+        )}
+      </Tabs.Item>
+      <Tabs.Item label="Diseño generales">
+        <DesingGeneral
+          config={config}
+          updateCucarda={updateCucarda}
+          updateCarrusel={updateCarrusel}
+          updateCard={updateCard}
+          updateTypography={updateTypography}
+          onSaveDesign={handleSaveDesign}
+        />
+      </Tabs.Item>
+    </Tabs>
+  );
+};
 
-                        <Text color="neutral-textLow">
-                          Configura las recomendaciones para cada tipo de página.
-                        </Text>
-
-                        <Alert
-                          appearance="primary"
-                          title="Guía Configuración"
-                        >
-                          <Text color="primary-textLow">
-                            Configurar las recomendaciones para cada tipo
-                            de página:
-                          </Text>
-
-                          <Text color="primary-textLow">
-                            Los slots o posiciones, son los lugares disponibles para
-                            carruseles.
-                          </Text>
-                        </Alert>
-                      </Box>
-                    </Card.Body>
-                  </Card>
-                  <Tabs preSelectedTab={0}>
-                    {STRATEGY_TABS.map((tab) => (
-                      <Tabs.Item
-                        key={tab.type}
-                        label={tab.label}
-                      >
-                        <StrategyCarouselForm
-                          strategyType={tab.type}
-                          config={strategies?.strategies?.[tab.type]}
-                          noSearchConfig={strategies?.strategies?.no_search}
-                          description={tab.description}
-                          isLoading={isLoadingStrategies}
-                          onSave={onSaveStrategy}
-                          globalHash={globalHash}
-                        />
-                      </Tabs.Item>
-                    ))}
-                  </Tabs>
-                </Box>
-              )}
-            </Tabs.Item>
-            <Tabs.Item label="Diseño generales">
-              <DesingGeneral
-                config={config}
-                updateCucarda={updateCucarda}
-                updateCarrusel={updateCarrusel}
-                updateCard={updateCard}
-                updateTypography={updateTypography}
-                onSaveDesign={handleSaveDesign}
-              />
-            </Tabs.Item>
-          </Tabs>
-        );
-      }}
+const CarouselSection: React.FC<CarouselSectionProps> = ({
+  globalHash,
+}) => {
+  return (
+    <SliderDataProvider>
+      {(props) => (
+        <CarouselContent globalHash={globalHash} {...props} />
+      )}
     </SliderDataProvider>
   );
 };

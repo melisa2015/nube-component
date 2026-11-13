@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test BrainDW Carousel - NubeSDK</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        h1 {
+            color: #333;
+        }
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .error-box {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .success-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .log-container {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 20px 0;
+        }
+        .log-entry {
+            margin: 5px 0;
+            padding: 3px 0;
+        }
+        .log-entry.info { color: #4fc3f7; }
+        .log-entry.success { color: #66bb6a; }
+        .log-entry.error { color: #ef5350; }
+        .log-entry.warn { color: #ffb74d; }
+        button {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #1976d2;
+        }
+        .footer-placeholder {
+            background: #424242;
+            color: white;
+            padding: 40px;
+            text-align: center;
+            margin-top: 60px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Test BrainDW Carousel - NubeSDK</h1>
+        
+        <div class="error-box">
+            <h3>⚠️ IMPORTANTE: Test de Integración</h3>
+            <p>Esta página simula el funcionamiento del carousel con NubeSDK.</p>
+            <p><strong>Nota:</strong> Para pruebas reales, debes configurar la app en el Partner Portal de TiendaNube.</p>
+        </div>
+
+        <div class="info-box">
+            <h3>📋 Estado del Script</h3>
+            <p><strong>Archivo:</strong> main.min.js</p>
+            <p><strong>Formato:</strong> ESM (ES Modules)</p>
+            <p><strong>Export:</strong> Named export "App"</p>
+            <p><strong>Tamaño:</strong> 23.19 kB (gzip: 5.51 kB)</p>
+            <p><strong>Fase 4:</strong> ✅ Loading Skeleton, Conditional Hide, Fade-in Animations</p>
+        </div>
+
+        <h2>📊 Verificación del Bundle</h2>
+        <div id="bundle-check"></div>
+
+        <h2>🔍 Logs del Sistema</h2>
+        <button onclick="clearLogs()">Limpiar Logs</button>
+        <button onclick="testBundle()">Verificar Bundle</button>
+        <div class="log-container" id="log-container"></div>
+    </div>
+
+    <!-- Placeholder donde aparecería el carousel -->
+    <div class="footer-placeholder">
+        <h2>FOOTER DE LA TIENDA</h2>
+        <p>El carousel aparecería ANTES de esta sección</p>
+    </div>
+
+    <script>
+        // Interceptar console.log para mostrar en la página
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+
+        function addLog(message, type = 'info') {
+            const logContainer = document.getElementById('log-container');
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${type}`;
+            logEntry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logContainer.appendChild(logEntry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            addLog(args.join(' '), 'info');
+        };
+
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            addLog(args.join(' '), 'error');
+        };
+
+        console.warn = function(...args) {
+            originalWarn.apply(console, args);
+            addLog(args.join(' '), 'warn');
+        };
+
+        function clearLogs() {
+            document.getElementById('log-container').innerHTML = '';
+        }
+
+        async function testBundle() {
+            console.log('🔍 Verificando bundle...');
+            
+            try {
+                const response = await fetch('/main.min.js');
+                const content = await response.text();
+                
+                const checks = {
+                    'Contiene export { App }': /export\s*\{\s*App\s*\}/.test(content),
+                    'Es formato ESM': /export\s+(function|const)/.test(content),
+                    'NO es IIFE': !/var\s+App\s*=\s*function/.test(content),
+                    'Tiene logs de debug': /\[BrainDW Carousel\]/.test(content),
+                    'Usa nube.render': /nube\.render/.test(content),
+                    'Usa before_footer slot': /before_footer/.test(content),
+                    // Fase 4: Loading Skeleton + Conditional Hide
+                    'Loading Skeleton implementado': /createProductSkeleton|renderLoadingSkeleton/.test(content),
+                    'Conditional Hide implementado': /hideCarousel|clearSlot/.test(content),
+                    'Animaciones fadeIn': /fadeIn|animation/.test(content),
+                    'Shimmer animation': /shimmer/.test(content),
+                };
+
+                let allPassed = true;
+                let html = '<div class="success-box"><h3>✅ Verificaciones del Bundle</h3><ul>';
+                
+                for (const [check, passed] of Object.entries(checks)) {
+                    html += `<li style="color: ${passed ? 'green' : 'red'}">
+                        ${passed ? '✅' : '❌'} ${check}
+                    </li>`;
+                    if (!passed) allPassed = false;
+                }
+                
+                html += '</ul></div>';
+                
+                if (allPassed) {
+                    html += '<div class="success-box"><strong>🎉 Bundle válido!</strong> Listo para deploy.</div>';
+                    console.log('✅ Todas las verificaciones pasaron');
+                } else {
+                    html += '<div class="error-box"><strong>❌ Hay problemas con el bundle</strong></div>';
+                    console.error('❌ Algunas verificaciones fallaron');
+                }
+                
+                document.getElementById('bundle-check').innerHTML = html;
+                
+            } catch (error) {
+                console.error('Error al verificar bundle:', error);
+                document.getElementById('bundle-check').innerHTML = 
+                    `<div class="error-box"><strong>❌ Error:</strong> ${error.message}</div>`;
+            }
+        }
+
+        // Log inicial
+        console.log('✅ Página de test cargada correctamente');
+        console.log('ℹ️  Esta página NO carga el script real, solo verifica su integridad');
+        console.log('ℹ️  Para pruebas reales, configura la app en el Partner Portal de TiendaNube');
+        
+        // Auto-verificar al cargar
+        setTimeout(testBundle, 500);
+    </script>
+
+    <div class="test-container">
+        <h2>📚 Próximos Pasos</h2>
+        <div class="info-box">
+            <h3>1. Subir el archivo al servidor</h3>
+            <pre>scp public/main.min.js usuario@servidor:/var/www/html/</pre>
+            
+            <h3>2. Configurar en Partner Portal</h3>
+            <ul>
+                <li>URL del Script: <code>https://tu-servidor.com/main.min.js?braindw_hash=TU_HASH</code></li>
+                <li>✅ Marcar "Uses Nube SDK"</li>
+                <li>✅ Tipo: "Storefront"</li>
+            </ul>
+            
+            <h3>3. Verificar en tienda de prueba</h3>
+            <p>Abrir DevTools y buscar logs <code>[BrainDW Carousel]</code></p>
+            
+            <h3>4. Documentación completa</h3>
+            <p>Ver: <code>DEPLOYMENT.md</code> y <code>partner-portal-config.example.md</code></p>
+        </div>
+    </div>
+</body>
+</html>

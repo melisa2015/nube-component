@@ -1,0 +1,22 @@
+export const fonts = [
+  "Inter",
+  "Public Sans",
+  "Roboto",
+  "Open Sans",
+  "Lato",
+  "Montserrat",
+  "Poppins",
+  "Playfair Display",
+  "Raleway",
+  "Nunito",
+  "Oswald",
+  "Merriweather",
+  "PT Sans",
+  "Ubuntu",
+  "Rubik",
+  "Work Sans",
+  "DM_Sans", 
+  "DM_Sans_Fallback",
+  "League_Spartan", 
+  "League_Spartan_Fallback"
+];

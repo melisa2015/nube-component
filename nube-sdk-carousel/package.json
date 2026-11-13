@@ -1,0 +1,40 @@
+{
+  "name": "vrein-carousel-nube-sdk",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Custom carousel for TiendaNube using NubeSDK with external API integration",
+  "main": "dist/main.min.js",
+  "scripts": {
+    "setup": "node scripts/setup-dev.js",
+    "setup:full": "node scripts/auto-setup.js",
+    "dev": "vite",
+    "build": "vite build",
+    "build:custom": "node scripts/build.js",
+    "preview": "vite preview",
+    "lint": "eslint src --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "test:params": "echo 'Test URL: http://localhost:8080/main.min.js?store_id=123&hash=pruebaio_produccion_hbywz&branchOffice=1'",
+    "copy-all": "xcopy /y /s /e dist\\* public\\"
+  },
+  "dependencies": {
+    "@tiendanube/nube-sdk-jsx": "^0.22.0",
+    "@tiendanube/nube-sdk-types": "^0.100.0",
+    "@tiendanube/nube-sdk-ui": "^0.23.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "styled-components": "^6.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.2.15",
+    "@types/react-dom": "^18.2.7",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "@vitejs/plugin-react": "^4.0.3",
+    "eslint": "^8.45.0",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "eslint-plugin-react-refresh": "^0.4.3",
+    "terser": "^5.46.0",
+    "typescript": "^5.0.2",
+    "vite": "^4.4.5"
+  }
+}

@@ -1,0 +1,267 @@
+== Info: STATE: INIT => CONNECT handle 0xe5fd90; line 1392 (connection #-5000)
+== Info: Added connection 0. The cache now contains 1 members
+== Info: STATE: CONNECT => WAITRESOLVE handle 0xe5fd90; line 1428 (connection #0)
+== Info:   Trying 100.51.107.183...
+== Info: TCP_NODELAY set
+== Info: STATE: WAITRESOLVE => WAITCONNECT handle 0xe5fd90; line 1509 (connection #0)
+== Info: Connected to s2.braindw.com (100.51.107.183) port 443 (#0)
+== Info: STATE: WAITCONNECT => SENDPROTOCONNECT handle 0xe5fd90; line 1561 (connection #0)
+== Info: Marked for [keep alive]: HTTP default
+== Info: ALPN, offering h2
+== Info: ALPN, offering http/1.1
+== Info: Cipher selection: ALL:!EXPORT:!EXPORT40:!EXPORT56:!aNULL:!LOW:!RC4:@STRENGTH
+== Info: successfully set certificate verify locations:
+== Info:   CAfile: C:/Program Files/Git/mingw64/ssl/certs/ca-bundle.crt
+  CApath: none
+== Info: TLSv1.2 (OUT), TLS header, Certificate Status (22):
+=> Send SSL data, 5 bytes (0x5)
+0000: .....
+== Info: TLSv1.2 (OUT), TLS handshake, Client hello (1):
+=> Send SSL data, 512 bytes (0x200)
+0000: .........:B....L.<..6..:...3.....n.0.q....0.,.(.$.............k.
+0040: j.i.h.9.8.7.6.........2...*.&.......=.5.../.+.'.#.............g.
+0080: @.?.>.3.2.1.0.........E.D.C.B.1.-.).%.......<./...A.............
+00c0: ............3.........s2.braindw.com............................
+0100: ............... .....................................3t.........
+0140: h2.http/1.1.....................................................
+0180: ................................................................
+01c0: ................................................................
+== Info: STATE: SENDPROTOCONNECT => PROTOCONNECT handle 0xe5fd90; line 1575 (connection #0)
+<= Recv SSL data, 5 bytes (0x5)
+0000: ....d
+== Info: TLSv1.2 (IN), TLS handshake, Server hello (2):
+<= Recv SSL data, 100 bytes (0x64)
+0000: ...`....wO.......?uX.A.k.........=5M.. .........g..I..qyV8].{...
+0040: U.|...9./.........................h2
+<= Recv SSL data, 5 bytes (0x5)
+0000: .....
+== Info: TLSv1.2 (IN), TLS handshake, Certificate (11):
+<= Recv SSL data, 3796 bytes (0xed4)
+0000: ..........0...0............!...=3P%.UI{..0...*.H........0<1.0...
+0040: U....US1.0...U....Amazon1.0...U....Amazon RSA 2048 M030...250620
+0080: 000000Z..260718235959Z0.1.0...U....braindw.com0.."0...*.H.......
+00c0: ......0............(.n^.!1.y.........TsB..gd..n.+..NXTb.E....'..
+0100: x.m...FG........L...f.wF...'...Qv....`......B.'H.P....0...h~.C..
+0140: aL`...2...b....pYJV:..P...\..n@....~.z..R..<.....P......@oJ.b.v.
+0180: .~.|..4{.,u...|...%...s...W........D...."..u........H....e..].v.
+01c0: .*n.......|B.U..........0...0...U.#..0...U.._.....X....UB....0..
+0200: .U......|+k..i@.U..........$0%..U....0...braindw.com..*.braindw.
+0240: com0...U. ..0.0...g.....0...U...........0...U.%..0...+.......0;.
+0280: .U...40200...,.*http://crl.r2m03.amazontrust.com/r2m03.crl0u..+.
+02c0: .......i0g0-..+.....0..!http://ocsp.r2m03.amazontrust.com06..+..
+0300: ...0..*http://crt.r2m03.amazontrust.com/r2m03.cer0...U.......0.0
+0340: ....+.....y......o...k.i.v..m}....w..._......3Ze....s....iw....
+0380: .........G0E. .j....!..s's.W4*FZo...52........!...^?.4..1......
+03c0: .GD+~..YV7......3.w..1~WE..E.8...A...!Z"....v...R........Q....
+0400: .H0F.!...<9......P.D&..'..|"....a...NaQ.!..)._sV...... 7.`.V.8..
+0440: .b)\xO.O\..v..NC........$&..e..._8..?rg}U7..........`.....G0E.!.
+0480: ...1:.. Z..}.|hD.!.....;.G-.._... ./8....[;....J;jK.....t.f...D.
+04c0: ..0...*.H.............#.........H.Oi]..n;...xuAo.5.~(7.R_"iIL8.
+0500: u....m...A...T..J.....0...P..1.H.(m[..XT..1.H#..M.+z...x=.....H
+0540: 1m..X....6]ADt..@_G...!.V5...[=.,2.l.*......|...`..S.fQ.l..d.,.
+0580: .9....L..d&.....`..Vk....:.fd./.A.XG..h.Y..I..< ...2.....S...[.}
+05c0: G.5c.UP.H.O...E.`,..qN..b0..^0..F........s.L...g....)..81y.0...*
+0600: .H........091.0...U....US1.0...U....Amazon1.0...U....Amazon Root
+0640:  CA 10...220823222604Z..300823222604Z0<1.0...U....US1.0...U....A
+0680: mazon1.0...U....Amazon RSA 2048 M030.."0...*.H.............0....
+06c0: ......Y(.....S.GWp[._.....mBFAcp.4.`=./.uf....YB.........,6.e.
+0700: .......t...jW.Z..._.h2.........g|...".A).^.=^..;.&.../ha4.......
+0740: /8X.6..G......{.[o#.....4........_-.q.c...\.yROq....v.N.<.......
+0780: ..2...g..Yv...._...g.(..T.....[.C6....N...g.&U.z..I..........C..
+07c0: .N|.........Z0..V0...U.......0.......0...U...........0...U.%..0.
+0800: ..+.........+.......0...U......U.._.....X....UB....0...U.#..0...
+0840: ....4.......Y....N..0{..+........o0m0/..+.....0..#http://ocsp.ro
+0880: otca1.amazontrust.com0:..+.....0...http://crt.rootca1.amazontrus
+08c0: t.com/rootca1.cer0?..U...80604.2.0..http://crl.rootca1.amazontru
+0900: st.com/rootca1.crl0...U. ..0.0...g.....0...*.H..................
+0940: ...=.. ...:..Y.=.A...K...Y..g.R....|.....T.....~......X9.nZ..c5#
+0980: {.4.W\..i.m[...L.Xb..].r.(5vPcqm..`$.ka...P!b...w......pYr.T(...
+09c0: 9..+Y.U.*.4.1O.4...?...w...gd.z.t....q....tU........IG......Djd.
+0a00: ._^lZ... .Q.b.IK..|(P.,'....o.gor....H..^.M..+...d.2..*^......0.
+0a40: ..0..z.........J*'.....+.......0...*.H........0..1.0...U....US1
+0a80: .0...U....Arizona1.0...U....Scottsdale1%0#..U....Starfield Techn
+0ac0: ologies, Inc.1;09..U...2Starfield Services Root Certificate Auth
+0b00: ority - G20...150525120000Z..371231010000Z091.0...U....US1.0...U
+0b40: ....Amazon1.0...U....Amazon Root CA 10.."0...*.H.............0..
+0b80: .......x.q.x..q.G.Pt}n...v..h.X!`.t../..-...CzN...6.....H...6L..
+0bc0: .#.>.7....Ih....v8.a....6..JV.E......t...59/.. P.lz.......G..P8.
+0c00: ...9X.....Hg0...x^o..Q.0.f.Ef.T.....H....0-}-tp5..$...Yn.s...2F(
+0c40: .C........$.-K.q\^i.....8..P8o..-b....T.w.g....#.?@  ...L>;$&..
+0c80: .l............10..-0...U.......0....0...U...........0...U.......
+0cc0: ...4.......Y....N..0...U.#..0...._.....0+8...mJ.....0x..+.......
+0d00: .l0j0...+.....0.."http://ocsp.rootg2.amazontrust.com08..+.....0.
+0d40: .,http://crt.rootg2.amazontrust.com/rootg2.cer0=..U...60402.0...
+0d80: ,http://crl.rootg2.amazontrust.com/rootg2.crl0...U. ..0.0...U. .
+0dc0: 0...*.H.............b7B\...>.,...lE...z..X....>..%<.oP..5j..4.2!
+0e00: .HD...=..sm....l.(...Gy..~0[.;.`.w.....|^....{"....~.F....&W.09
+0e40: b.........>.ChlW.... ....j]..Jm.X...91_|s...j...'....F.~.r..R>..
+0e80: .cw.i..9....EM.Q:.]]7dL~0.U$B.6.]...a.....$...t..{E)P9....5%..jG
+0ec0: #1/\.....bQ.*...4.!.
+<= Recv SSL data, 5 bytes (0x5)
+0000: ....M
+== Info: TLSv1.2 (IN), TLS handshake, Server key exchange (12):
+<= Recv SSL data, 333 bytes (0x14d)
+0000: ...I...A.R.a|...Ip...|<...?..........fEq....q..................
+0040: Q....$.&7......Y_..n+.O]nc.f.L*..:~....z.. ...X.E.......hU~.r..5
+0080: ...Yp.n.;.y...e....N..a"...N..j......} .F8$...K.t+......k.1R...
+00c0: ...!..#).E..q..U.X.!N..1@...R..2@......nv..2......o..T-..X<...H?
+0100: @#<`h.u...=..x$..sH..|.ww.V.:Yde.../;.../...t.v..<.+>!`A...7....
+0140: ;uc#..0M.R...
+<= Recv SSL data, 5 bytes (0x5)
+0000: .....
+== Info: TLSv1.2 (IN), TLS handshake, Server finished (14):
+<= Recv SSL data, 4 bytes (0x4)
+0000: ....
+=> Send SSL data, 5 bytes (0x5)
+0000: ....F
+== Info: TLSv1.2 (OUT), TLS handshake, Client key exchange (16):
+=> Send SSL data, 70 bytes (0x46)
+0000: ...BA.i....y..c._.(...^.N.3..O..."H|....=..:p....#u.."G..)!*.g..
+0040: .....>
+=> Send SSL data, 5 bytes (0x5)
+0000: .....
+== Info: TLSv1.2 (OUT), TLS change cipher, Client hello (1):
+=> Send SSL data, 1 bytes (0x1)
+0000: .
+=> Send SSL data, 5 bytes (0x5)
+0000: ....(
+== Info: TLSv1.2 (OUT), TLS handshake, Finished (20):
+=> Send SSL data, 16 bytes (0x10)
+0000: .....b.` .......
+<= Recv SSL data, 5 bytes (0x5)
+0000: .....
+== Info: TLSv1.2 (IN), TLS change cipher, Client hello (1):
+<= Recv SSL data, 1 bytes (0x1)
+0000: .
+<= Recv SSL data, 5 bytes (0x5)
+0000: ....(
+== Info: TLSv1.2 (IN), TLS handshake, Finished (20):
+<= Recv SSL data, 16 bytes (0x10)
+0000: ....&.k.......9.
+== Info: SSL connection using TLSv1.2 / ECDHE-RSA-AES128-GCM-SHA256
+== Info: ALPN, server accepted to use h2
+== Info: Server certificate:
+== Info:  subject: CN=braindw.com
+== Info:  start date: Jun 20 00:00:00 2025 GMT
+== Info:  expire date: Jul 18 23:59:59 2026 GMT
+== Info:  subjectAltName: host "s2.braindw.com" matched cert's "*.braindw.com"
+== Info:  issuer: C=US; O=Amazon; CN=Amazon RSA 2048 M03
+== Info:  SSL certificate verify ok.
+== Info: STATE: PROTOCONNECT => DO handle 0xe5fd90; line 1596 (connection #0)
+== Info: Using HTTP2, server supports multi-use
+== Info: Connection state changed (HTTP/2 confirmed)
+== Info: Copying HTTP/2 data in stream buffer to connection buffer after upgrade: len=0
+== Info: nghttp2_session_mem_recv() returns 0
+=> Send SSL data, 5 bytes (0x5)
+0000: ....0
+=> Send SSL data, 5 bytes (0x5)
+0000: ....3
+=> Send SSL data, 5 bytes (0x5)
+0000: ....%
+== Info: http2_send len=527
+== Info: h2 header: :method:GET
+== Info: h2 header: :path:/tracking/capture?HASH=expressmoda_produccion_pkhkw&og:title=EXPRESS%20CAMISA%20DEGAS&og:image=https://acdn-us.mitiendanube.com/stores/003/916/860/products/69401-01-9a54802b3343bbd2bf17139698180633-1024-1024.png&og:url=https://expressmoda.com.ar/productos/CAMISA-DEGAS&og:categoriescodes=27433547,27433619,27433618&og:codeproduct=204998241&og:brand=&og:categorycode=27433618&og:price=24999.00&og:priceold=20660.33&og:og:pricesale=&iscart=1&isPurchase=0
+== Info: h2 header: :scheme:https
+== Info: h2 header: :authority:s2.braindw.com
+== Info: h2 header: User-Agent:curl/7.58.0
+== Info: h2 header: Accept:*/*
+== Info: Using Stream ID: 1 (easy handle 0xe5fd90)
+== Info: before_frame_send() was called
+=> Send SSL data, 5 bytes (0x5)
+0000: .....
+== Info: on_frame_send() was called, length = 361
+=> Send header, 527 bytes (0x20f)
+0000: GET /tracking/capture?HASH=expressmoda_produccion_pkhkw&og:title
+0040: =EXPRESS%20CAMISA%20DEGAS&og:image=https://acdn-us.mitiendanube.
+0080: com/stores/003/916/860/products/69401-01-9a54802b3343bbd2bf17139
+00c0: 698180633-1024-1024.png&og:url=https://expressmoda.com.ar/produc
+0100: tos/CAMISA-DEGAS&og:categoriescodes=27433547,27433619,27433618&o
+0140: g:codeproduct=204998241&og:brand=&og:categorycode=27433618&og:pr
+0180: ice=24999.00&og:priceold=20660.33&og:og:pricesale=&iscart=1&isPu
+01c0: rchase=0 HTTP/2
+01d1: Host: s2.braindw.com
+01e7: User-Agent: curl/7.58.0
+0200: Accept: */*
+020d: 
+== Info: STATE: DO => DO_DONE handle 0xe5fd90; line 1658 (connection #0)
+== Info: multi changed, check CONNECT_PEND queue!
+== Info: STATE: DO_DONE => WAITPERFORM handle 0xe5fd90; line 1783 (connection #0)
+== Info: STATE: WAITPERFORM => PERFORM handle 0xe5fd90; line 1799 (connection #0)
+== Info: http2_recv: easy 0xe5fd90 (stream 1)
+<= Recv SSL data, 5 bytes (0x5)
+0000: ....@
+== Info: nread=40
+== Info: Got SETTINGS
+== Info: MAX_CONCURRENT_STREAMS == 128
+== Info: ENABLE_PUSH == TRUE
+== Info: Connection state changed (MAX_CONCURRENT_STREAMS updated)!
+== Info: nghttp2_session_mem_recv() returns 40
+== Info: All data in connection buffer processed
+=> Send SSL data, 5 bytes (0x5)
+0000: ....!
+== Info: http2_recv returns AGAIN for stream 1
+== Info: multi changed, check CONNECT_PEND queue!
+== Info: http2_recv: easy 0xe5fd90 (stream 1)
+<= Recv SSL data, 5 bytes (0x5)
+0000: ....!
+== Info: nread=9
+== Info: Got SETTINGS
+== Info: MAX_CONCURRENT_STREAMS == 128
+== Info: ENABLE_PUSH == TRUE
+== Info: nghttp2_session_mem_recv() returns 9
+== Info: All data in connection buffer processed
+== Info: http2_recv returns AGAIN for stream 1
+== Info: http2_recv: easy 0xe5fd90 (stream 1)
+<= Recv SSL data, 5 bytes (0x5)
+0000: .....
+== Info: nread=406
+== Info: on_begin_headers() was called
+== Info: h2 status: HTTP/2 200 (easy 0xe5fd90)
+== Info: h2 header: date: Tue, 10 Mar 2026 18:54:54 GMT
+== Info: h2 header: set-cookie: AWSALB=5+iQmfmpD8kFPkKP14d5Q6Ev9Q+bDl8ZlamWu+lp5j2EmLcsoVS+7fWZDv+vKli99ok8VvWlFIfJ2v9C79gXUaFz+dgMRXCOT+ik0JvIdXu9Y7h9oQ86liIf8jqL; Expires=Tue, 17 Mar 2026 18:54:54 GMT; Path=/
+== Info: h2 header: set-cookie: AWSALBCORS=5+iQmfmpD8kFPkKP14d5Q6Ev9Q+bDl8ZlamWu+lp5j2EmLcsoVS+7fWZDv+vKli99ok8VvWlFIfJ2v9C79gXUaFz+dgMRXCOT+ik0JvIdXu9Y7h9oQ86liIf8jqL; Expires=Tue, 17 Mar 2026 18:54:54 GMT; Path=/; SameSite=None; Secure
+== Info: h2 header: server: nginx/1.20.0
+== Info: on_frame_recv() header 1 stream 1
+== Info: Store 485 bytes headers from stream 1 at 0xe68ff0
+== Info: 13 data received for stream 1 (101902 left in buffer 0xe68ff0, total 498)
+== Info: on_frame_recv() header 0 stream 1
+== Info: nghttp2_session_mem_recv() returns 406
+== Info: All data in connection buffer processed
+== Info: http2_recv: returns 498 for stream 1
+== Info: HTTP/2 found, allow multiplexing
+<= Recv header, 13 bytes (0xd)
+0000: HTTP/2 200 
+<= Recv header, 37 bytes (0x25)
+0000: date: Tue, 10 Mar 2026 18:54:54 GMT
+<= Recv header, 192 bytes (0xc0)
+0000: set-cookie: AWSALB=5+iQmfmpD8kFPkKP14d5Q6Ev9Q+bDl8ZlamWu+lp5j2Em
+0040: LcsoVS+7fWZDv+vKli99ok8VvWlFIfJ2v9C79gXUaFz+dgMRXCOT+ik0JvIdXu9Y
+0080: 7h9oQ86liIf8jqL; Expires=Tue, 17 Mar 2026 18:54:54 GMT; Path=/
+<= Recv header, 219 bytes (0xdb)
+0000: set-cookie: AWSALBCORS=5+iQmfmpD8kFPkKP14d5Q6Ev9Q+bDl8ZlamWu+lp5
+0040: j2EmLcsoVS+7fWZDv+vKli99ok8VvWlFIfJ2v9C79gXUaFz+dgMRXCOT+ik0JvId
+0080: Xu9Y7h9oQ86liIf8jqL; Expires=Tue, 17 Mar 2026 18:54:54 GMT; Path
+00c0: =/; SameSite=None; Secure
+<= Recv header, 22 bytes (0x16)
+0000: server: nginx/1.20.0
+<= Recv header, 2 bytes (0x2)
+0000: 
+<= Recv data, 13 bytes (0xd)
+0000: //nokeepalive
+== Info: http2_recv: easy 0xe5fd90 (stream 1)
+<= Recv SSL data, 5 bytes (0x5)
+0000: ....!
+== Info: nread=9
+== Info: on_frame_recv() header 0 stream 1
+== Info: on_stream_close(), NO_ERROR (err 0), stream 1
+== Info: Removed stream 1 hash!
+== Info: nghttp2_session_mem_recv() returns 9
+== Info: All data in connection buffer processed
+== Info: h2_process_pending_input: All data in connection buffer processed
+== Info: http2_recv returns 0, http2_handle_stream_close
+== Info: nread <= 0, server closed connection, bailing
+== Info: STATE: PERFORM => DONE handle 0xe5fd90; line 1968 (connection #0)
+== Info: multi_done
+== Info: free header_recvbuf!!
+== Info: Connection #0 to host s2.braindw.com left intact
+== Info: Expire cleared

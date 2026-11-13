@@ -1,0 +1,16 @@
+/**
+ * Generador de identificadores únicos (UUID v4) y de sesión.
+ * Compartido entre AsyncStorageService y BrainDWService para evitar
+ * duplicar el mismo algoritmo en dos servicios.
+ */
+export function generateGuid(): string {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+export function generateSessionId(): string {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2);
+}

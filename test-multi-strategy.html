@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test BrainDW Carousel - Multi-Strategy</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    .info {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .status {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-weight: bold;
+      margin-left: 10px;
+    }
+    .status.success { background: #d4edda; color: #155724; }
+    .status.warning { background: #fff3cd; color: #856404; }
+    .status.error { background: #f8d7da; color: #721c24; }
+    .test-section {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-right: 10px;
+    }
+    button:hover {
+      background: #5568d3;
+    }
+    pre {
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 4px;
+      overflow-x: auto;
+      font-size: 12px;
+    }
+    code {
+      color: #e83e8c;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🎯 BrainDW Carousel - Test Multi-Strategy</h1>
+    <p>Prueba local de integración completa Fase 1 + Fase 2</p>
+  </div>
+
+  <div class="info">
+    <h3>📊 Estado de la Integración</h3>
+    <div>
+      <strong>API Backend:</strong>
+      <span class="status" id="api-status">Verificando...</span>
+    </div>
+    <div>
+      <strong>Widget Compilado:</strong>
+      <span class="status success">✓ Listo (20.93 kB)</span>
+    </div>
+    <div>
+      <strong>Fase 1 (Backend):</strong>
+      <span class="status success">✓ Completada</span>
+    </div>
+    <div>
+      <strong>Fase 2 (Widget):</strong>
+      <span class="status success">✓ Completada</span>
+    </div>
+  </div>
+
+  <div class="test-section">
+    <h3>🧪 Test Manual de Endpoints</h3>
+    <p>Prueba los endpoints del backend antes de cargar el widget:</p>
+
+    <button onclick="testGetStrategies()">Test GET /slider/strategies</button>
+    <button onclick="testSaveStrategy()">Test POST /slider/strategies/home</button>
+    <button onclick="testProductsByStrategy()">Test POST /slider/products/by-strategy/public</button>
+
+    <div id="test-results" style="margin-top: 15px;"></div>
+  </div>
+
+  <div class="test-section">
+    <h3>📝 Configuración del Test</h3>
+    <p><strong>Store ID:</strong> 5971871</p>
+    <p><strong>API Base URL:</strong> http://localhost:3000</p>
+    <p><strong>Estrategias configuradas:</strong></p>
+    <pre>
+HOME:     hash = "test_home_hash_abc123"     (enabled: true)
+PRODUCT:  hash = "test_product_hash_xyz789"  (enabled: true)
+CATEGORY: hash = "test_category_hash_cat456" (enabled: false)
+SEARCH:   hash = "test_search_hash_srch999"  (enabled: true)</pre>
+  </div>
+
+  <div class="test-section">
+    <h3>ℹ️ Notas Importantes</h3>
+    <ul>
+      <li>El widget usa los nuevos servicios <code>AsyncStorageService</code> y <code>ContextBuilder</code></li>
+      <li>Ya NO llama directamente a s2.braindw.com - todo pasa por /api</li>
+      <li>El contexto se construye automáticamente según el tipo de página detectado</li>
+      <li>El almacenamiento usa <code>asyncLocalStorage</code> del SDK (compatible con Web Worker)</li>
+      <li>Para probar en tienda real de TiendaNube, necesita instalarse como app</li>
+    </ul>
+  </div>
+
+  <div class="test-section">
+    <h3>🔍 Logs del Widget</h3>
+    <p>Abre la consola del navegador para ver los logs detallados:</p>
+    <ul>
+      <li>[BrainDW Carousel] App starting...</li>
+      <li>[ContextBuilder] Building context for page type: home</li>
+      <li>[AsyncStorageService] Created new GUID: ...</li>
+      <li>[BrainDW Carousel] Fetching products: {...}</li>
+    </ul>
+  </div>
+
+  <script>
+    // Check if API is running
+    async function checkAPI() {
+      try {
+        const response = await fetch('http://localhost:3000/slider/strategies', {
+          method: 'GET',
+          headers: {
+            'Authorization': 'Bearer ' + generateTestJWT(),
+          },
+        });
+
+        const statusEl = document.getElementById('api-status');
+        if (response.ok) {
+          statusEl.className = 'status success';
+          statusEl.textContent = '✓ Running on :3000';
+        } else {
+          statusEl.className = 'status warning';
+          statusEl.textContent = '⚠ API responded with: ' + response.status;
+        }
+      } catch (error) {
+        const statusEl = document.getElementById('api-status');
+        statusEl.className = 'status error';
+        statusEl.textContent = '✗ Not running';
+      }
+    }
+
+    function generateTestJWT() {
+      // Simple test JWT for store_id 5971871
+      return 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdG9yZUlkIjoiNTk3MTg3MSIsImlhdCI6MTc3MDc1NTg4NSwiZXhwIjoxNzcwNzU5NDg1fQ.Pl74Vw7q62OxICQxVdD3f8uvdvgTxNJTJyKu5H5YuXY';
+    }
+
+    async function testGetStrategies() {
+      const resultsDiv = document.getElementById('test-results');
+      resultsDiv.innerHTML = '<p>🔄 Consultando estrategias...</p>';
+
+      try {
+        const response = await fetch('http://localhost:3000/slider/strategies', {
+          method: 'GET',
+          headers: {
+            'Authorization': 'Bearer ' + generateTestJWT(),
+          },
+        });
+
+        const data = await response.json();
+        resultsDiv.innerHTML = `
+          <p><strong>✓ GET /slider/strategies</strong> - Status: ${response.status}</p>
+          <pre>${JSON.stringify(data, null, 2)}</pre>
+        `;
+      } catch (error) {
+        resultsDiv.innerHTML = `<p style="color: red;">✗ Error: ${error.message}</p>`;
+      }
+    }
+
+    async function testSaveStrategy() {
+      const resultsDiv = document.getElementById('test-results');
+      resultsDiv.innerHTML = '<p>🔄 Guardando estrategia HOME...</p>';
+
+      try {
+        const response = await fetch('http://localhost:3000/slider/strategies/home', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + generateTestJWT(),
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            hash: 'test_home_updated_' + Date.now(),
+            enabled: true
+          })
+        });
+
+        const data = await response.json();
+        resultsDiv.innerHTML = `
+          <p><strong>✓ POST /slider/strategies/home</strong> - Status: ${response.status}</p>
+          <pre>${JSON.stringify(data, null, 2)}</pre>
+        `;
+      } catch (error) {
+        resultsDiv.innerHTML = `<p style="color: red;">✗ Error: ${error.message}</p>`;
+      }
+    }
+
+    async function testProductsByStrategy() {
+      const resultsDiv = document.getElementById('test-results');
+      resultsDiv.innerHTML = '<p>🔄 Obteniendo productos para HOME...</p>';
+
+      try {
+        const context = {
+          lastCategory: 'electronics',
+          lastProducts: ['111', '222'],
+          cartProducts: ['333'],
+          searchTerm: '',
+          zipCode: ''
+        };
+
+        const response = await fetch('http://localhost:3000/slider/products/by-strategy/public?store_id=5971871&strategy_type=home', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(context)
+        });
+
+        const data = await response.json();
+        resultsDiv.innerHTML = `
+          <p><strong>✓ POST /slider/products/by-strategy/public</strong> - Status: ${response.status}</p>
+          <p>Contexto enviado: <code>${JSON.stringify(context)}</code></p>
+          <pre>${JSON.stringify(data, null, 2)}</pre>
+        `;
+      } catch (error) {
+        resultsDiv.innerHTML = `<p style="color: red;">✗ Error: ${error.message}</p>`;
+      }
+    }
+
+    // Check API on page load
+    checkAPI();
+
+    // Refresh API status every 5 seconds
+    setInterval(checkAPI, 5000);
+  </script>
+</body>
+</html>

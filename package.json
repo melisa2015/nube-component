@@ -1,0 +1,26 @@
+{
+  "name": "app-native-template-node",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "workspaces": {
+    "packages": [
+      "frontend",
+      "nube-sdk-carousel"
+    ]
+  },
+  "scripts": {
+    "setup:frontend": "cd frontend && yarn install",
+    "start:frontend": "yarn workspace frontend start:dev",
+    "setup:tiendanube": "node scripts/setup-tiendanube.js",
+    "verify": "node scripts/verify-setup.js",
+    "build:production": "node scripts/build-production.js",
+    "dev:all": "concurrently \"yarn start:frontend\" \"cd nube-sdk-carousel && npm run dev\""
+  },
+  "author": "",
+  "license": "ISC",
+  "engines": {
+    "node": ">=16.14"
+  },
+  "packageManager": "yarn@3.2.2"
+}

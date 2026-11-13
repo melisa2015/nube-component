@@ -1,0 +1,20 @@
+# Standalone a propósito: este repo (vrein-components) es independiente de
+# shopify-tiendanube, y este compose no depende de nada de ese otro repo — ver
+# CLAUDE.md de shopify-tiendanube sobre por qué los dos se mantienen separados.
+#
+# VITE_API_BASE_URL y VITE_CLIENT_ID se hornean en el bundle EN TIEMPO DE BUILD (ver
+# Dockerfile) — si cambian, hay que "docker compose up -d --build", no alcanza con
+# reiniciar el contenedor.
+name: vrein-frontend
+
+services:
+  frontend:
+    build:
+      context: .
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:3000}
+        VITE_CLIENT_ID: ${VITE_CLIENT_ID:-39119}
+    container_name: vrein-frontend
+    restart: unless-stopped
+    ports:
+      - "8090:80"

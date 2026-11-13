@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=vrein
+      - POSTGRES_PASSWORD=vrein_dev_password
+      - POSTGRES_DB=vrein_carousel
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  nube-sdk-carousel:
+    build: ./nube-sdk-carousel
+    ports:
+      - "8080:8080"
+    environment:
+      # Backend migrado a otro repositorio — actualizar esta URL al nuevo backend
+      - VITE_API_BASE_URL=http://localhost:7200
+    volumes:
+      - ./nube-sdk-carousel/src:/app/src
+      - ./nube-sdk-carousel/public:/app/public
+      - carousel_node_modules:/app/node_modules
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_CLIENT_ID=39119
+      # Backend migrado a otro repositorio — actualizar esta URL al nuevo backend
+      - VITE_API_BASE_URL=http://localhost:7200
+    volumes:
+      - ./frontend/src:/app/src
+      - frontend_node_modules:/app/node_modules
+
+volumes:
+  carousel_node_modules:
+  frontend_node_modules:
+  postgres_data:

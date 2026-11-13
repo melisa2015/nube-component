@@ -1,0 +1,2169 @@
+<title>Migración Vrein a .NET</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;600&display=swap">
+
+<style>
+  :root {
+    --ground:    #F2F4F7;
+    --surface:   #FFFFFF;
+    --surface-2: #E9EDF2;
+    --ink:       #131C26;
+    --ink-2:     #56657A;
+    --rule:      #D6DDE5;
+    --rule-soft: #E6EBF0;
+    --structure: #2C4A7C;
+    --alert:     #A8321E;
+    --alert-bg:  #FBF0ED;
+    --ok:        #2F6B4F;
+    --ok-bg:     #EEF5F1;
+    --shadow:    0 1px 2px rgba(19, 28, 38, .05), 0 8px 24px rgba(19, 28, 38, .05);
+
+    --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --mono: "JetBrains Mono", "SF Mono", Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:    #0E141B;
+      --surface:   #151E28;
+      --surface-2: #1D2833;
+      --ink:       #E4EAF1;
+      --ink-2:     #93A3B5;
+      --rule:      #29363F;
+      --rule-soft: #1F2A34;
+      --structure: #85ACE2;
+      --alert:     #E8836B;
+      --alert-bg:  #24191A;
+      --ok:        #6FBF95;
+      --ok-bg:     #16211D;
+      --shadow:    0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:    #0E141B;
+    --surface:   #151E28;
+    --surface-2: #1D2833;
+    --ink:       #E4EAF1;
+    --ink-2:     #93A3B5;
+    --rule:      #29363F;
+    --rule-soft: #1F2A34;
+    --structure: #85ACE2;
+    --alert:     #E8836B;
+    --alert-bg:  #24191A;
+    --ok:        #6FBF95;
+    --ok-bg:     #16211D;
+    --shadow:    0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .shell {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 24px 120px;
+  }
+
+  @media (min-width: 1080px) {
+    .shell {
+      grid-template-columns: 232px minmax(0, 1fr);
+      gap: 56px;
+      padding: 0 40px 140px;
+    }
+  }
+
+  /* ---------- masthead ---------- */
+
+  .masthead {
+    grid-column: 1 / -1;
+    border-bottom: 2px solid var(--ink);
+    padding: 64px 0 28px;
+    margin-bottom: 48px;
+  }
+
+  .eyebrow {
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--structure);
+    margin: 0 0 18px;
+  }
+
+  h1 {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: clamp(2.1rem, 5.2vw, 3.3rem);
+    line-height: 1.04;
+    letter-spacing: -.021em;
+    text-wrap: balance;
+    margin: 0 0 20px;
+  }
+
+  .standfirst {
+    font-size: 1.16rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+    max-width: 62ch;
+    margin: 0 0 28px;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .meta b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* ---------- table of contents ---------- */
+
+  nav.toc { display: none; }
+
+  @media (min-width: 1080px) {
+    nav.toc {
+      display: block;
+      position: sticky;
+      top: 32px;
+      align-self: start;
+      max-height: calc(100vh - 64px);
+      overflow-y: auto;
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    nav.toc p {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      margin: 0 0 14px;
+    }
+    nav.toc ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      counter-reset: toc;
+    }
+    nav.toc a {
+      color: var(--ink-2);
+      text-decoration: none;
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 4px;
+      border-left: 2px solid transparent;
+      padding-left: 10px;
+      margin-left: -12px;
+    }
+    nav.toc a::before {
+      counter-increment: toc;
+      content: counter(toc);
+      font-variant-numeric: tabular-nums;
+      color: var(--structure);
+      font-weight: 600;
+    }
+    nav.toc a:hover,
+    nav.toc a:focus-visible {
+      color: var(--ink);
+      border-left-color: var(--structure);
+    }
+  }
+
+  /* ---------- body column ---------- */
+
+  main {
+    min-width: 0;
+    max-width: 74ch;
+  }
+
+  section {
+    margin-bottom: 68px;
+    scroll-margin-top: 24px;
+  }
+
+  h2 {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 1.62rem;
+    line-height: 1.2;
+    letter-spacing: -.014em;
+    text-wrap: balance;
+    margin: 0 0 8px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 42px 1fr;
+    align-items: baseline;
+  }
+  h2 .num {
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--structure);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section-lede {
+    color: var(--ink-2);
+    margin: 0 0 26px 42px;
+    max-width: 60ch;
+  }
+
+  h3 {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 1.06rem;
+    letter-spacing: -.005em;
+    margin: 34px 0 10px;
+  }
+
+  p { margin: 0 0 17px; }
+
+  a { color: var(--structure); }
+
+  ul, ol.plain {
+    margin: 0 0 18px;
+    padding-left: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  li { padding-left: 2px; }
+
+  strong { font-weight: 600; }
+
+  code {
+    font-family: var(--mono);
+    font-size: .845em;
+    background: var(--surface-2);
+    padding: .11em .36em;
+    border-radius: 3px;
+    word-break: break-word;
+  }
+
+  pre {
+    font-family: var(--mono);
+    font-size: 12.6px;
+    line-height: 1.62;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 20px 22px;
+    overflow-x: auto;
+    margin: 0 0 22px;
+    box-shadow: var(--shadow);
+  }
+  pre code {
+    background: none;
+    padding: 0;
+    font-size: inherit;
+    word-break: normal;
+  }
+  pre .c { color: var(--ink-2); }
+  pre .k { color: var(--structure); font-weight: 600; }
+
+  /* ---------- tables ---------- */
+
+  .table-wrap {
+    overflow-x: auto;
+    margin: 0 0 24px;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-family: var(--sans);
+    font-size: 13.2px;
+    line-height: 1.45;
+  }
+
+  th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--rule);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--rule-soft);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+
+  td code { font-size: 12.1px; }
+
+  th.n { text-align: right; }
+  td.n {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+  }
+
+  h3 .count {
+    font-weight: 500;
+    font-size: .8em;
+    color: var(--ink-2);
+    margin-left: 9px;
+    letter-spacing: 0;
+  }
+
+  /* ---------- callouts ---------- */
+
+  .callout {
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--structure);
+    background: var(--surface);
+    border-radius: 0 6px 6px 0;
+    padding: 20px 24px;
+    margin: 0 0 24px;
+    box-shadow: var(--shadow);
+  }
+  .callout > :last-child { margin-bottom: 0; }
+
+  .callout .label {
+    font-family: var(--sans);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--structure);
+    display: block;
+    margin-bottom: 9px;
+  }
+
+  .callout.alert {
+    border-left-color: var(--alert);
+    background: var(--alert-bg);
+  }
+  .callout.alert .label { color: var(--alert); }
+
+  .callout.ok {
+    border-left-color: var(--ok);
+    background: var(--ok-bg);
+  }
+  .callout.ok .label { color: var(--ok); }
+
+  .invariant {
+    font-family: var(--sans);
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.42;
+    color: var(--ink);
+    margin: 0 0 12px;
+  }
+
+  /* ---------- decision list ---------- */
+
+  .decisions {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .decisions li {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--rule-soft);
+    display: grid;
+    gap: 6px;
+  }
+  .decisions li:last-child { border-bottom: none; }
+  .decisions .who {
+    font-family: var(--sans);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--alert);
+  }
+  .decisions .q {
+    font-family: var(--sans);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .decisions .why {
+    font-size: .93rem;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+  .decisions .why p { margin: 0 0 11px; }
+  .decisions .why > :last-child { margin-bottom: 0; }
+  .decisions .why strong { color: var(--ink); font-weight: 600; }
+  ul.parts {
+    list-style: none;
+    margin: 0 0 20px;
+    padding: 0 0 0 14px;
+    border-left: 2px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: .95rem;
+  }
+  ul.parts li { padding: 0; }
+  ul.parts b {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--structure);
+    font-variant-numeric: tabular-nums;
+  }
+  .decisions .why ul.parts {
+    margin-bottom: 13px;
+    gap: 7px;
+    font-size: 1em;
+  }
+  .decisions .why ul.parts li {
+    padding: 0;
+    border: none;
+    display: block;
+  }
+
+  .subhead {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 1.22rem;
+    letter-spacing: -.01em;
+    margin: 44px 0 14px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .subhead:first-of-type { margin-top: 8px; }
+
+  /* ---------- slices ---------- */
+
+  ol.slices {
+    list-style: none;
+    counter-reset: slice;
+    padding: 0;
+    margin: 0 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  ol.slices li {
+    counter-increment: slice;
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 14px;
+    align-items: baseline;
+    padding: 13px 18px;
+    background: var(--surface);
+    border: 1px solid var(--rule-soft);
+    border-radius: 5px;
+  }
+  ol.slices li::before {
+    content: counter(slice);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--structure);
+    font-variant-numeric: tabular-nums;
+  }
+  ol.slices .t {
+    font-family: var(--sans);
+    font-size: .95rem;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 3px;
+  }
+  ol.slices .d {
+    font-size: .91rem;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+
+  .tag {
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+    display: inline-block;
+  }
+  .tag.no  { background: var(--alert-bg); color: var(--alert); border: 1px solid var(--alert); }
+  .tag.yes { background: var(--ok-bg);    color: var(--ok);    border: 1px solid var(--ok); }
+
+  footer {
+    grid-column: 1 / -1;
+    border-top: 2px solid var(--ink);
+    padding-top: 22px;
+    margin-top: 20px;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    color: var(--ink-2);
+    max-width: 74ch;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--structure);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+
+<div class="shell">
+
+  <header class="masthead">
+    <p class="eyebrow">Guía de estructura · Backend</p>
+    <h1>Migración de vrein-components a .NET</h1>
+    <p class="standfirst">
+      Todo el backend va a .NET: un runtime, un despliegue, Node fuera de
+      producción. Qué se migra, qué no, dónde va cada pieza, y qué hay que
+      construir a mano para que salga bien.
+    </p>
+    <div class="meta">
+      <span><b>Origen</b> · vrein-components (Node)</span>
+      <span><b>Destino</b> · solución .NET única, Shopify + Tiendanube</span>
+      <span><b>Alcance</b> · migración total, un solo despliegue</span>
+      <span><b>Lineamientos</b> · panelv3</span>
+      <span><b>Fecha</b> · 24-08-2026</span>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Índice">
+    <p>Contenido</p>
+    <ol>
+      <li><a href="#alcance">Inventario de migración</a></li>
+      <li><a href="#estructura">Estructura de la solución</a></li>
+      <li><a href="#mapeo">Mapeo pieza por pieza</a></li>
+      <li><a href="#tenant">Modelo de tenant</a></li>
+      <li><a href="#excepciones">Excepciones a los lineamientos</a></li>
+      <li><a href="#contratos">Contratos intocables</a></li>
+      <li><a href="#sdk">Lo que hay que construir a mano</a></li>
+      <li><a href="#decisiones">Decisiones tomadas</a></li>
+      <li><a href="#orden">Orden de trabajo</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+    <!-- 1 -->
+    <section id="alcance">
+      <h2><span class="num">01</span> Inventario de migración</h2>
+      <p class="section-lede">
+        Está decidido que todo va a .NET, admin incluido. Aun así, «todo lo que
+        tiene Node» sigue siendo un número inflado: clasificado archivo por
+        archivo, el repo se parte en cuatro grupos y solo uno se reescribe.
+      </p>
+
+      <h3>A · Migra a C# <span class="count">la lógica de negocio real</span></h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Archivo</th><th class="n">Líneas</th><th>Qué es</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>app/services/vrein.server.ts</code></td>
+              <td class="n">193</td>
+              <td>El switchboard de Braindw. Ocho destinos. El corazón del sistema.</td>
+            </tr>
+            <tr>
+              <td><code>app/routes/app.proxy.tsx</code></td>
+              <td class="n">190</td>
+              <td>Puerta de entrada de todo el tráfico del storefront. Sin UI: solo <code>loader</code> y <code>action</code>.</td>
+            </tr>
+            <tr>
+              <td><code>app/routes/webhooks.compliance.tsx</code></td>
+              <td class="n">82</td>
+              <td>GDPR. Obligatorio para la App Store.</td>
+            </tr>
+            <tr>
+              <td><code>app/routes/healthcheck.tsx</code></td>
+              <td class="n">53</td>
+              <td>Pasa a <code>AddHealthChecks()</code> nativo.</td>
+            </tr>
+            <tr>
+              <td><code>app/routes/webhooks.app.scopes_update.tsx</code></td>
+              <td class="n">21</td>
+              <td>Actualización de scopes.</td>
+            </tr>
+            <tr>
+              <td><code>app/routes/webhooks.app.uninstalled.tsx</code></td>
+              <td class="n">17</td>
+              <td>Borra las sesiones de la tienda al desinstalar.</td>
+            </tr>
+            <tr>
+              <td><code>app/models/config.server.ts</code></td>
+              <td class="n">7</td>
+              <td>Lectura del mapeo de tenant. Siete líneas, y el punto 4 depende de ellas.</td>
+            </tr>
+            <tr>
+              <td><code>prisma/schema.prisma</code> + migraciones</td>
+              <td class="n">—</td>
+              <td>Los modelos <code>Session</code> y <code>Config</code> pasan a EF Core.</td>
+            </tr>
+            <tr>
+              <td colspan="3" style="background:var(--surface-2);font-weight:600;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2)">El admin embebido — decidido: también migra</td>
+            </tr>
+            <tr>
+              <td><code>app/routes/app._index.tsx</code></td>
+              <td class="n">202</td>
+              <td><code>loader</code> y <code>action</code> pasan a C#; el componente React pasa a una Razor Page con el mismo markup de Polaris.</td>
+            </tr>
+            <tr>
+              <td><code>app/routes/auth.login/</code></td>
+              <td class="n">65</td>
+              <td>Pantalla e inicio del OAuth.</td>
+            </tr>
+            <tr>
+              <td><code>app/routes/app.tsx</code></td>
+              <td class="n">36</td>
+              <td>Shell embebido: <code>AppProvider</code> y la barra de navegación.</td>
+            </tr>
+            <tr>
+              <td><code>app/routes/auth.$.tsx</code></td>
+              <td class="n">14</td>
+              <td>Catch-all del OAuth.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Son <strong>880 líneas de TypeScript</strong> más el esquema. Eso es todo
+        lo que realmente se reescribe. Pero ojo: el volumen no está donde parece —
+        <strong>el trabajo real no son esas líneas, sino lo que hoy resuelve la
+        librería de Shopify y pasa a ser código propio</strong>. Está detallado en
+        el punto 7.
+      </p>
+
+      <h3>B · No migra <span class="count">se queda donde está</span></h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Pieza</th><th>Por qué</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>extensions/theme-vrein-components/</code><br><span style="color:var(--ink-2)">20 archivos: 6 assets, 9 blocks Liquid, 3 snippets, locales, toml</span></td>
+              <td>Liquid y JS plano que <strong>hostea Shopify</strong>. El CLI los sube tal cual, sin build. No existe C# posible para esto, con ningún backend.</td>
+            </tr>
+            <tr>
+              <td><code>extensions/web-pixel/</code></td>
+              <td>Corre en el <strong>sandbox del navegador del comprador</strong>. Se suscribe a eventos de analytics y respeta el consentimiento. Shopify ejecuta el bundle compilado.</td>
+            </tr>
+            <tr>
+              <td><code>shopify.app.toml</code><br><code>shopify.extension.toml</code></td>
+              <td>Es la configuración de la app <em>en</em> Shopify, no de tu servidor. Sigue existiendo igual; solo cambian las URLs a las que apunta.</td>
+            </tr>
+            <tr>
+              <td>CLI de Shopify (npm)</td>
+              <td><code>shopify app deploy</code> es la única forma de publicar extensiones. Node sigue instalado en las máquinas del equipo.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>C · Desaparece <span class="count">lo reemplaza el equivalente nativo de .NET</span></h3>
+
+      <p>
+        Estos archivos no se «migran»: no tienen contraparte porque ASP.NET Core
+        ya resuelve lo mismo de otra forma. Contarlos como trabajo de migración
+        infla la estimación.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Archivo</th><th class="n">Líneas</th><th>Qué lo reemplaza</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>app/entry.server.tsx</code></td><td class="n">129</td><td>El pipeline de ASP.NET Core</td></tr>
+            <tr><td><code>app/shopify.server.ts</code></td><td class="n">34</td><td>Configuración por DI + ShopifySharp</td></tr>
+            <tr><td><code>app/root.tsx</code></td><td class="n">24</td><td>Shell HTML de React; no aplica</td></tr>
+            <tr><td><code>app/db.server.ts</code></td><td class="n">16</td><td><code>DbContext</code> registrado en el contenedor</td></tr>
+            <tr><td><code>app/routes.ts</code></td><td class="n">3</td><td>Routing por atributos o minimal APIs</td></tr>
+            <tr><td><code>vite.config.ts</code>, <code>tsconfig.json</code></td><td class="n">—</td><td><code>dotnet build</code></td></tr>
+            <tr><td><code>Dockerfile</code> (<code>node:20-alpine</code>)</td><td class="n">—</td><td>Imagen base de .NET</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>D · Código muerto <span class="count">no migra: se borra</span></h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Archivo</th><th class="n">Líneas</th><th>Hallazgo</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>app/routes/_index/route.tsx</code></td>
+              <td class="n">57</td>
+              <td>Landing del template de Shopify <strong>sin tocar</strong>: «A short heading about [your app]» y tres «Product feature» de relleno. Es pública.</td>
+            </tr>
+            <tr>
+              <td><code>app/routes/app.additional.tsx</code></td>
+              <td class="n">37</td>
+              <td>Página demo del template («The app template comes with an additional page which demonstrates…»). Enlazada desde el nav en <code>app.tsx:22</code>.</td>
+            </tr>
+            <tr>
+              <td><code>app/utils/shopify-links.ts</code></td>
+              <td class="n">11</td>
+              <td><code>getAppEmbedActivationUrl</code> no tiene <strong>un solo uso</strong> en todo el repo.</td>
+            </tr>
+            <tr>
+              <td><code>prisma/dev.sqlite</code></td>
+              <td class="n">—</td>
+              <td>Resto de cuando la base era SQLite. El esquema hoy es PostgreSQL.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout ok">
+        <span class="label">Lo que se gana con la decisión</span>
+        <p>
+          Con el admin dentro, <strong>Node desaparece de producción</strong>. Un
+          runtime, un contenedor, un despliegue, una sola base con EF Core como
+          dueño absoluto del esquema. Se evaporan el baile de
+          <code>prisma db pull</code> tras cada migración, las dos tablas escritas
+          por dos runtimes distintos, y el <code>application_url</code> apuntando al
+          servidor que no tiene la lógica. Node sobrevive solo como CLI de
+          desarrollo para publicar extensiones.
+        </p>
+      </div>
+
+      <div class="callout">
+        <span class="label">Consecuencia operativa</span>
+        <p>
+          Node <strong>sigue siendo obligatorio</strong> en las máquinas del equipo.
+          El CLI de Shopify es npm, y <code>shopify app deploy</code> es la única
+          forma de publicar las extensiones. El backend puede ser C#; la herramienta
+          de despliegue de extensiones sigue siendo Node. La dependencia se reduce,
+          no se elimina.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section id="estructura">
+      <h2><span class="num">02</span> Estructura de la solución</h2>
+      <p class="section-lede">
+        Shopify y Tiendanube no son dos sistemas metidos a la fuerza en un repo:
+        son dos adaptadores sobre el mismo tenant. Esa es la razón por la que
+        «un solo proyecto» es la decisión correcta.
+      </p>
+
+      <p>
+        La consecuencia directa: <strong>la integración con Braindw es compartida</strong>.
+        Tiendanube va a necesitar los mismos upstreams. Lo específico de cada
+        plataforma es delgado — cómo autentica y qué forma tiene el request. Nada más.
+      </p>
+
+<pre><code>Core/
+  Domain/ValueObjects/ClientHash.cs   <span class="c">← duplicado de panelv3, no compartido;</span>
+                                      <span class="c">  el regex es contrato común (punto 8)</span>
+  Common/                             <span class="c">Result, Error, catálogo Errors</span>
+
+Application/
+  UseCases/
+    Recommendations/   <span class="c">┐</span>
+    Tracking/          <span class="c">├─ COMPARTIDO entre plataformas</span>
+    Search/            <span class="c">│</span>
+    Cart/              <span class="c">┘</span>
+    Shopify/           <span class="c">← instalación, sesión, mapeo de tienda</span>
+    TiendaNube/        <span class="c">← su equivalente</span>
+  Interfaces/          <span class="c">IRecommendationService, ITrackingService,</span>
+                       <span class="c">IShopMappingRepository</span>
+  InputDtos/  OutputDtos/
+
+Infrastructure/
+  Braindw/             <span class="c">HttpClients tipados (clases concretas)</span>
+  Shopify/             <span class="c">verificación HMAC, adapter Admin GraphQL</span>
+  TiendaNube/
+  Persistence/         <span class="c">un DbContext por bounded context (regla 13)</span>
+
+VreinBackendApis/      <span class="c">host único</span>
+  /shopify/*
+  /tiendanube/*
+</code></pre>
+
+      <div class="callout">
+        <span class="label">Regla 18 · puertos por capacidad</span>
+        <p>
+          Los puertos se nombran por lo que hacen, no por el proveedor:
+          <code>IRecommendationService</code>, no <code>IBraindwClient</code>.
+          La palabra «Braindw» aparece únicamente en las clases concretas de
+          <code>Infrastructure</code>. Si mañana cambia el proveedor,
+          <code>Application</code> no se toca.
+        </p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section id="mapeo">
+      <h2><span class="num">03</span> Mapeo pieza por pieza</h2>
+      <p class="section-lede">
+        El corazón del sistema es <code>relayToBraindw()</code>: un switchboard
+        que despacha por <code>payload.target</code> hacia ocho destinos distintos.
+        Esta tabla es el contrato exacto, leído del código, no de la documentación.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>target</th><th>Upstream</th><th>Método</th><th>Secreto</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>GET_GUID</code></td>
+              <td><code>s2.braindw.com/tracking/GetGuid?HASH=&amp;currentguid=</code></td>
+              <td>GET</td>
+              <td><span class="tag no">Sí</span></td>
+            </tr>
+            <tr>
+              <td><code>PERSISTENCE</code></td>
+              <td><code>p2.vrein.ai/api/data/capture</code></td>
+              <td>POST</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><code>AB_TEST</code></td>
+              <td><code>abtest.braindw.com/api/events/Capture?hashclient=</code></td>
+              <td>POST</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><code>CART_INIT</code></td>
+              <td><code>s2.braindw.com/_v/persist/cart/init/{cartId}?clientHash=</code></td>
+              <td>POST</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><code>CART_UPDATE</code></td>
+              <td><code>s2.braindw.com/_v/persist/cart/update/{cartId}?clientHash=</code></td>
+              <td>POST</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><code>CART_CLOSE</code></td>
+              <td><code>s2.braindw.com/_v/persist/cart/close/{cartId}?clientHash=</code></td>
+              <td>POST</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><code>SEARCH_SUGGEST</code></td>
+              <td><code>u.braindw.com/els/{client}</code> — <code>client</code> es el prefijo del hash antes de <code>_</code>, con fallback <code>"brain"</code></td>
+              <td>GET</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><em>(default)</em></td>
+              <td><code>s2.braindw.com/tracking/capture?{queryString}&amp;hs={timestamp}</code></td>
+              <td>GET</td>
+              <td><span class="tag no">Sí</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Tres detalles del switchboard que se pierden si no se escriben</h3>
+      <ul>
+        <li>
+          <strong>El secreto <code>bdw-secretcode</code> viaja en dos rutas</strong>
+          (<code>GET_GUID</code> y el capture por defecto) y solo del lado servidor.
+          Regla 14: variable de entorno, nunca en código.
+        </li>
+        <li>
+          <strong>Un payload sin <code>queryString</code> se descarta</strong> antes de
+          pegarle al upstream. Es una red de seguridad deliberada contra targets
+          desconocidos — hay un incidente documentado de febrero 2026 detrás de
+          esa guarda. No la borren al portar.
+        </li>
+        <li>
+          <strong>El capture por defecto usa <code>Date.now()</code></strong> en
+          <code>&amp;hs=</code>. Regla 4: eso va detrás de <code>IClock</code>
+          inyectable, o los tests dejan de ser deterministas.
+        </li>
+      </ul>
+
+      <h3>Todos los accesos a la base · checklist de portabilidad</h3>
+
+      <p>
+        Nueve operaciones, y ninguna más. Cada una tiene que existir del otro lado;
+        si falta una, algo deja de funcionar en silencio.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Operación</th><th>Hoy</th><th>Qué la dispara</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Config</code> · <code>upsert</code></td><td><code>app._index.tsx:64</code></td><td>El merchant guarda el hash en el admin</td></tr>
+            <tr><td><code>Config</code> · <code>findFirst</code></td><td><code>app._index.tsx:16</code></td><td>El admin muestra el hash cargado</td></tr>
+            <tr><td><code>Config</code> · <code>findFirst</code></td><td><code>config.server.ts:5</code></td><td>El proxy resuelve el tenant. <strong>Camino crítico.</strong></td></tr>
+            <tr><td><code>Config</code> · <code>deleteMany</code></td><td><code>webhooks.compliance.tsx:65</code></td><td>SHOP_REDACT</td></tr>
+            <tr><td><code>Session</code> · crear</td><td><code>shopify.server.ts</code></td><td>OAuth al instalar</td></tr>
+            <tr><td><code>Session</code> · <code>update</code></td><td><code>webhooks.app.scopes_update.tsx:11</code></td><td>Cambio de scopes</td></tr>
+            <tr><td><code>Session</code> · <code>deleteMany</code></td><td><code>webhooks.app.uninstalled.tsx:13</code></td><td>Desinstalación</td></tr>
+            <tr><td><code>Session</code> · <code>deleteMany</code></td><td><code>webhooks.compliance.tsx:66</code></td><td>SHOP_REDACT</td></tr>
+            <tr><td><code>Session</code> · leer el access token</td><td><code>app.proxy.tsx:40</code></td><td>Llamar a Admin GraphQL. <strong>Pone OAuth en el slice 3.</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout alert">
+        <span class="label">La transacción de GDPR tiene que seguir siendo atómica</span>
+        <p>
+          <code>webhooks.compliance.tsx:64</code> borra <code>Config</code> y
+          <code>Session</code> dentro de una sola <code>$transaction</code>:
+        </p>
+<pre><code>const [configs, sessions] = await db.$transaction([
+  db.config.deleteMany({ where: { shop } }),
+  db.session.deleteMany({ where: { shop } }),
+]);</code></pre>
+        <p>
+          En EF Core eso es una transacción explícita, no dos <code>SaveChanges</code>
+          seguidos. Un borrado por GDPR a medias —la sesión eliminada y el mapeo de
+          tenant no, o al revés— deja el sistema en un estado que nadie modeló, y es
+          precisamente el escenario que el webhook existe para evitar. Recordá además
+          la regla 25: <code>catch (OperationCanceledException) { throw; }</code>
+          antes del catch general, y el <code>await using</code> revierte solo.
+        </p>
+      </div>
+
+      <div class="callout alert">
+        <span class="label">Datos personales · dos rutas</span>
+        <p>
+          <code>PERSISTENCE</code> transporta <code>emailguest</code> y
+          <code>AB_TEST</code> transporta <code>email</code>, ambos dentro del
+          <code>body</code> que llega del storefront. Es Protected Customer Data
+          de Shopify.
+        </p>
+        <p>
+          Regla 15 sobre PII en logs: el email solo puede ir en claro; combinado
+          con cualquier otro dato personal, va hasheado. Estas dos rutas necesitan
+          revisión explícita de logging antes de salir a producción.
+        </p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section id="tenant">
+      <h2><span class="num">04</span> Modelo de tenant</h2>
+      <p class="section-lede">
+        <strong>Hipótesis de trabajo, no hecho verificado:</strong> el
+        <code>clientHash</code> que genera panelv3 sería el mismo valor que la app de
+        Shopify guarda como <code>vreinHash</code>. Una sola identidad, dos
+        plataformas.
+      </p>
+
+      <div class="callout alert">
+        <span class="label">Esto todavía no se contrastó</span>
+        <p>
+          Nadie comparó un valor real de los dos lados. La consulta está abierta en el
+          punto 9 y figura ahí como bloqueante de <em>el modelo de tenant entero</em> —
+          es decir, de esta sección completa.
+        </p>
+        <p>
+          Todo lo que sigue en el punto 4 <strong>asume</strong> la identidad. Si
+          resulta falsa, se cae el modelo de resolución de tenant, no un detalle.
+          Cierra con una consulta de una línea; hasta entonces se lee como supuesto.
+        </p>
+      </div>
+
+      <p>
+        Eso significa que la tabla <code>Config</code> de hoy
+        (<code>shop → vreinHash</code>) <strong>no es configuración</strong>: es una
+        tabla de resolución de tenant que mapea un dominio de tienda Shopify a un
+        cliente del panel. Que el modelo en .NET se llame como lo que realmente es.
+      </p>
+
+      <p>
+        Dato que condiciona el punto 8: <strong>hoy el único camino de escritura de
+        esa tabla es el <code>action</code> del admin embebido</strong>
+        (<code>app._index.tsx:64</code>, un <code>upsert</code> por <code>shop</code>).
+        El proxy solamente lee.
+      </p>
+
+      <h3>La dirección de la confianza se invierte</h3>
+      <p>
+        Este es el punto más importante del documento. En panelv3 el tenant sale
+        del claim del JWT y el claim es la fuente de verdad. En la superficie de
+        Shopify <strong>no hay claim</strong>. La cadena es otra:
+      </p>
+
+<pre><code><span class="k">1.</span> El HMAC valida que el request vino de Shopify.
+<span class="k">2.</span> Por eso —y solo por eso— el parámetro `shop` es confiable.
+<span class="k">3.</span> Con `shop` se busca el ClientHash en la tabla, del lado del servidor.
+</code></pre>
+
+      <div class="callout alert">
+        <span class="label">Invariante · no negociable</span>
+        <p class="invariant">
+          El ClientHash se deriva siempre en el servidor a partir del <code>shop</code>
+          validado por HMAC. Nunca se acepta desde el request.
+        </p>
+        <p>
+          Es el mismo invariante que protege la regla 21 de arquitectura —«un usuario
+          con permiso sobre un cliente NUNCA puede tocar otro»— implementado con otro
+          mecanismo.
+        </p>
+      </div>
+
+      <div class="callout alert">
+        <span class="label">IDOR · el código actual tiene dos puertas abiertas</span>
+        <p class="invariant">
+          Hoy una tienda puede apuntarse al <code>clientHash</code> de otro
+          cliente. Si el hash determina qué catálogo y qué recomendaciones se
+          sirven, un merchant puede apuntar al de un competidor.
+        </p>
+        <p>
+          No es «falta validación de formato»: es un IDOR, y hay
+          <strong>dos caminos independientes</strong> para llegar al mismo abuso.
+          Cerrar uno solo no alcanza.
+        </p>
+
+        <h3>Puerta 1 · el formulario del admin</h3>
+        <p>
+          El <code>action</code> solo verifica que el hash no esté vacío. Y el
+          bloque de <code>app._index.tsx:36-53</code>, que bloqueaba reasignar un
+          hash ya cargado —<em>«La tienda ya tiene un Hash asignado. Contacta a
+          soporte para cambiarlo»</em>—, <strong>está comentado</strong>. El
+          merchant se reapunta cuando quiere.
+        </p>
+
+        <h3>Puerta 2 · el payload del proxy</h3>
+        <p>
+          En <code>app.proxy.tsx</code> el <code>loader</code> (GET) lo hace bien:
+          lee el hash con <code>getVreinConfig(session.shop)</code>. Pero el
+          <code>action</code> (POST) hace esto:
+        </p>
+<pre><code>const payload = await request.json();
+const result = await relayToBraindw(payload);   <span class="c">// payload.hash ← del cliente</span>
+</code></pre>
+        <p>
+          El <code>hash</code> que <code>relayToBraindw()</code> usa para
+          <code>AB_TEST</code>, <code>CART_*</code>, <code>GET_GUID</code> y
+          <code>SEARCH_SUGGEST</code> <strong>viene del cuerpo del request</strong>,
+          sin contrastarlo contra la configuración de la tienda autenticada, y el
+          servidor lo relaya a Braindw <strong>adjuntando el secreto que solo él
+          conoce</strong>. Esta puerta es más fácil de explotar que la primera,
+          porque no deja rastro en la base: el atacante nunca guarda nada.
+        </p>
+
+        <h3>Orden de los fixes</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th class="n">#</th><th>Fix</th><th>Qué frena</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="n">1</td><td>Reactivar el lock de reasignación (<code>app._index.tsx:36-53</code>)</td><td>La puerta 1</td></tr>
+              <tr><td class="n">2</td><td>Derivar el ClientHash del servidor; el DTO de entrada no lleva campo <code>hash</code></td><td>La puerta 2</td></tr>
+              <tr><td class="n">3</td><td>Verificar <strong>habilitación</strong> contra panelv3 — no solo existencia</td><td>Servir a un cliente inexistente, suspendido, cancelado o sin plan al día</td></tr>
+              <tr><td class="n">4</td><td>Validar formato</td><td>Typos</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          El formato es el <strong>menos</strong> urgente de los cuatro, al revés de
+          lo que sugiere la intuición. Y hay una razón de fondo para cerrar con lock
+          y no con validación: el hash tiene la forma
+          <code>{alias-saneado}_{8 chars}</code>, y el prefijo es adivinable porque
+          sale del nombre del cliente. La entropía real son los 8 caracteres del
+          sufijo, unos <strong>41 bits</strong>. Como identificador está bien; como
+          credencial portadora, no.
+        </p>
+        <p>
+          Precisión de severidad: la app todavía no está publicada
+          —<code>application_url</code> apunta a un túnel—, así que esto no está
+          vivo hoy. <strong>Está vivo el día del lanzamiento si no se cierra
+          antes.</strong>
+        </p>
+      </div>
+
+      <div class="callout ok">
+        <span class="label">Endpoint de habilitación · propuesta del lado panelv3</span>
+        <p>
+          El fix 3 se implementa contra un endpoint de panelv3, no compartiendo base
+          (ver punto 8). Lo que sigue es el contrato concreto, escrito contra el
+          código del panel.
+        </p>
+      </div>
+
+      <h3>Por qué «¿existe?» es la pregunta equivocada</h3>
+      <p>
+        La primera versión de este documento pedía una verificación de
+        <em>existencia</em>, evaluada una sola vez al vincular. Pero panelv3 no modela
+        clientes como existentes o inexistentes: modela un <strong>ciclo de
+        vida</strong>, y lo modela en tres capas independientes.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Capa</th><th>Dónde vive en panelv3</th><th>Estados</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Cliente</td>
+              <td><code>ClientStatus</code> · <code>Client.IsActive</code> · <code>Suspend()</code> / <code>Reactivate()</code> con ventana de gracia</td>
+              <td><code>Registered</code>, <code>Onboarding</code>, <code>Active</code>, <code>Suspended</code>, <code>Cancelled</code></td>
+            </tr>
+            <tr>
+              <td>Suscripción</td>
+              <td><code>SubscriptionStatus</code></td>
+              <td><code>Active</code>, <code>PastDue</code>, <code>Canceled</code>, <code>Paused</code></td>
+            </tr>
+            <tr>
+              <td>Módulo</td>
+              <td><code>WebModuleConfig.CatalogoActivacion</code> y sus pares por módulo</td>
+              <td>on / off por cliente</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout alert">
+        <span class="label">Lo que se pierde si el chequeo es solo al vincular</span>
+        <p>
+          Un cliente se suspende por falta de pago. panelv3 le corta el acceso al panel
+          —el commit más reciente de esa rama es literalmente <em>«ingreso restringido
+          de clientes suspendidos»</em>—. Y su storefront de Shopify
+          <strong>sigue sirviendo recomendaciones para siempre</strong>, porque la app
+          validó existencia el día que el merchant pegó el hash y no volvió a preguntar
+          nunca.
+        </p>
+        <p>
+          Es servicio sin cobrar, y del lado del panel no queda ninguna palanca para
+          cortarlo. La pregunta correcta no es <em>«¿este hash existe?»</em> sino
+          <strong>«¿este tenant tiene derecho a que lo sirvan ahora mismo?»</strong>,
+          respondida de forma recurrente.
+        </p>
+      </div>
+
+      <h3>El contrato</h3>
+      <pre><code>GET /api/integration/entitlement/{clientHash}
+Header: X-Vrein-Api-Key: &lt;clave rotable, por variable de entorno&gt;</code></pre>
+
+      <p>
+        Respuesta <code>200</code> siempre que la clave sea válida — incluso cuando el
+        hash no existe. El estado del tenant viaja en el cuerpo, nunca en el código
+        HTTP: un <code>404</code> obligaría al llamador a distinguir «tenant
+        desconocido» de «panelv3 roto», que son incidentes distintos.
+      </p>
+
+      <pre><code>{
+  "clientHash": "mitienda_a1b2c3d4",
+  "serve": false,
+  "reason": "CLIENT_SUSPENDED",
+  "capabilities": [],
+  "checkedAtUtc": "2026-08-24T14:03:11Z",
+  "recheckAfterSeconds": 300
+}</code></pre>
+
+      <p>
+        <code>serve</code> es el único booleano sobre el que ramifica el switchboard.
+        <code>reason</code> es para logs y para lo que se le muestra al merchant.
+        <code>capabilities</code> dice qué puede servirse, no solo si puede servirse.
+        <code>recheckAfterSeconds</code> lo decide el servidor: le da a panelv3 control
+        sobre la presión de caché y le permite forzar un rechequeo rápido durante un
+        incidente sin tocar el cliente.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th><code>reason</code></th><th>Se deriva de</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>NOT_FOUND</code></td><td>El hash no existe. También cubre el cliente cuyo <code>ClientHash</code> es <code>null</code> — el dominio lo modela nullable aunque la columna sea <code>IsRequired()</code>, así que es un estado representable.</td></tr>
+            <tr><td><code>CLIENT_SUSPENDED</code></td><td><code>ClientStatus.Suspended</code></td></tr>
+            <tr><td><code>CLIENT_CANCELLED</code></td><td><code>ClientStatus.Cancelled</code></td></tr>
+            <tr><td><code>SETUP_INCOMPLETE</code></td><td><code>Client.IsSetupComplete == false</code></td></tr>
+            <tr><td><code>SUBSCRIPTION_PAST_DUE</code></td><td><code>SubscriptionStatus.PastDue</code></td></tr>
+            <tr><td><code>SUBSCRIPTION_PAUSED</code></td><td><code>SubscriptionStatus.Paused</code></td></tr>
+            <tr><td><code>SUBSCRIPTION_CANCELED</code></td><td><code>SubscriptionStatus.Canceled</code></td></tr>
+            <tr><td><code>NO_CAPABILITIES</code></td><td>Ningún módulo relevante activo</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        La compuerta del cliente <strong>reusa <code>Client.IsActive</code></strong>
+        (<code>Registered or Onboarding or Active</code>) en vez de inventar una segunda
+        definición de «activo». Si panelv3 cambia esa regla, el endpoint la hereda; dos
+        definiciones paralelas divergen el día que alguien toca una sola.
+      </p>
+
+      <h3>El modo de falla es parte del contrato</h3>
+      <div class="invariant">
+        Un endpoint de habilitación caído no puede apagar todos los storefronts.
+      </div>
+      <p>
+        Si el chequeo falla cerrado, una caída de panelv3 apaga a todos los merchants a
+        la vez. Si falla abierto sin límite, un cliente suspendido se sirve para
+        siempre. Ninguno de los dos sirve, así que el contrato define el punto medio:
+      </p>
+      <ul>
+        <li>El lado Shopify cachea la última respuesta buena, con el TTL que dictó <code>recheckAfterSeconds</code>.</li>
+        <li>panelv3 inalcanzable → se sigue sirviendo sobre la última respuesta buena. <strong>Una request fallida nunca apaga nada.</strong></li>
+        <li>Si la última respuesta buena supera un techo duro —propuesta: <strong>24 horas</strong>— recién ahí falla cerrado.</li>
+      </ul>
+      <p>
+        Ese techo es la variable que define el radio de daño de las dos fallas
+        posibles. Conviene que quede escrito en los dos repos con el mismo número.
+      </p>
+
+      <h3>Tres notas de cumplimiento</h3>
+      <ul>
+        <li>
+          <strong>El oráculo de enumeración deja de ser problema, y por eso los
+          <code>reason</code> pueden distinguirse.</strong> Esa restricción de la
+          versión anterior asumía un endpoint público; con clave máquina-a-máquina el
+          barrido ya está cerrado en la puerta. Y distinguir es <em>necesario</em>: el
+          merchant tiene que saber si pegó mal el hash o si su cuenta está suspendida.
+          El rate limit se mantiene, pero como defensa contra DoS, no contra
+          enumeración.
+        </li>
+        <li>
+          <strong>Regla 21.</strong> El route param se llama <code>clientHash</code>
+          exactamente — con otro nombre el filtro no compara y deja pasar todo. No lleva
+          <code>[EnforceTenantScope]</code> porque no hay claim JWT contra el cual
+          comparar: entra a la lista de exentos documentados, junto a
+          <code>/api/auth/*</code>, <code>/api/admin/clients</code> y
+          <code>/api/admin/context/switch</code>. Esa lista hay que actualizarla en el
+          guideline, no dejarlo implícito.
+        </li>
+        <li>
+          <strong>Regla 23 · y por qué esto no la viola.</strong> Los
+          <code>reason</code> son UPPER_SNAKE pero <em>no</em> pasan por
+          <code>Errors.cs</code>: la regla 23 gobierna códigos de error, y una respuesta
+          con <code>serve:false</code> es exitosa — describe un estado, no una falla. Lo
+          que sí se hereda es la disciplina: son contrato, jamás se renombran.
+        </li>
+      </ul>
+
+      <div class="callout alert">
+        <span class="label">La decisión que le queda a panelv3</span>
+        <p>
+          Falta un solo mapeo: <strong>qué módulo del panel habilita qué
+          capability</strong>. <code>WebModuleConfig.CatalogoActivacion</code> es
+          catálogo; esta app hace recomendaciones, búsqueda y tracking, que pueden caer
+          en módulos distintos (web, metrics, segmentos). panelv3 tiene que fijar esa
+          tabla antes de que el endpoint devuelva <code>capabilities</code>.
+        </p>
+        <p>
+          Hasta que exista, el endpoint puede salir con <code>serve</code> resuelto y
+          <code>capabilities</code> devolviendo el conjunto completo. No bloquea
+          el arranque.
+        </p>
+      </div>
+
+      <p>
+        Variante en lote (<code>POST .../entitlement/batch</code>) cuando la cantidad de
+        tiendas lo pida. No hace falta en el arranque: con TTL por tienda, el volumen de
+        requests es bajo.
+      </p>
+    </section>
+
+    <!-- 5 -->
+    <section id="excepciones">
+      <h2><span class="num">05</span> Excepciones a los lineamientos</h2>
+      <p class="section-lede">
+        Los lineamientos de panelv3 están escritos para un panel con usuarios
+        logueados. Acá la mayor parte del tráfico lo genera Shopify, no una persona.
+        Eso rompe dos reglas y necesita una excepción diseñada, no improvisada — y
+        además obliga a convivir tres esquemas de autenticación en un mismo host.
+      </p>
+
+      <h3>Excepción A · Regla 26, deny-by-default</h3>
+      <p>
+        <code>Program.cs</code> define <code>FallbackPolicy = RequireAuthenticatedUser</code>:
+        todo endpoint nace exigiendo autenticación. Pero al app proxy y a los
+        webhooks los llama Shopify sin token y sin claim: se autentican por
+        <strong>firma HMAC</strong>.
+      </p>
+      <p>
+        Toda la superficie Shopify lleva <code>[AllowAnonymous]</code> explícito
+        <strong>más</strong> un filtro de autorización propio que valide HMAC.
+        El <code>[AllowAnonymous]</code> sin el filtro deja la ruta abierta:
+        van siempre juntos, y eso conviene garantizarlo con un test de guarda al
+        estilo <code>PanelModuleEndpointGuardTests</code>.
+      </p>
+
+      <h3>Excepción B · Regla 21, tenant desde el claim</h3>
+      <p>
+        La regla dice que la identidad del tenant sale del claim JWT,
+        «jamás de un header». En Shopify el tenant es la tienda y llega como
+        query param <code>shop</code> (proxy) o header
+        <code>X-Shopify-Shop-Domain</code> (webhooks).
+      </p>
+      <p>
+        La excepción se sostiene porque <strong>el HMAC es lo que vuelve confiable
+        a ese valor</strong>, y porque el <code>ClientHash</code> nunca se toma del
+        request sino de la tabla. El invariante de la regla 21 se cumple; cambia el
+        mecanismo. Escribirlo así en el guideline del proyecto nuevo.
+      </p>
+
+      <h3>Tres esquemas de autenticación conviviendo en un host</h3>
+
+      <p>
+        Con el admin dentro de la solución .NET, <code>Program.cs</code> tiene que
+        registrar tres esquemas distintos. Ninguno es el JWT de usuario de panelv3,
+        y confundirlos es la forma más fácil de dejar una ruta abierta.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Superficie</th><th>Cómo autentica</th><th>Quién llama</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Admin embebido<br><code>/app/*</code></td>
+              <td>Session token de App Bridge — un JWT firmado con el client secret, intercambiado por access token</td>
+              <td>El merchant, dentro del iframe</td>
+            </tr>
+            <tr>
+              <td>App proxy<br><code>/shopify/proxy</code></td>
+              <td>Firma HMAC <strong>hexadecimal</strong> sobre los query params ordenados</td>
+              <td>Shopify, en nombre del storefront</td>
+            </tr>
+            <tr>
+              <td>Webhooks<br><code>/shopify/webhooks/*</code></td>
+              <td>HMAC <strong>base64</strong> sobre el body crudo</td>
+              <td>Shopify, sin usuario</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        El admin es el único con algo parecido a un usuario, y aun así su token
+        <strong>no lo emite panelv3</strong>: lo emite Shopify. Por eso las tres
+        superficies quedan fuera de la <code>FallbackPolicy</code> del panel y las
+        tres necesitan su propio esquema declarado explícitamente. Si mañana se
+        construye la API para el panel, esa sería la cuarta — y la única que sí
+        usaría el JWT de panelv3.
+      </p>
+
+      <div class="callout ok">
+        <span class="label">Lo que sí encaja sin fricción</span>
+        <p>
+          Result pattern y catálogo <code>Errors</code>, VOs, <code>IClock</code>,
+          <code>CancellationToken</code>, observabilidad con <code>BeginScope</code>,
+          un <code>DbContext</code> por bounded context (Shopify y Tiendanube son
+          dos, naturalmente), y la regla 12 de testing —tests de aceptación con dos
+          tenants— que acá se traduce a dos tiendas.
+        </p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section id="contratos">
+      <h2><span class="num">06</span> Contratos intocables</h2>
+      <p class="section-lede">
+        Hay valores en este sistema cuyo consumidor está desplegado fuera de
+        nuestro ciclo de release. Cambiarlos rompe tiendas de clientes reales.
+      </p>
+
+      <div class="callout alert">
+        <span class="label">La cadena <code>NOT_CONFIGURED</code></span>
+        <p>
+          Cuando una tienda no tiene configuración, el proxy responde
+          <code>clientHash: "NOT_CONFIGURED"</code> y el storefront se apaga en
+          silencio. Ese literal está hardcodeado en cuatro lugares de las
+          extensiones:
+        </p>
+<pre><code>assets/vrein-init.js:182
+assets/vrein-init.js:329
+blocks/vrein-image-banner.liquid:66
+blocks/vrein-image-banner.liquid:107</code></pre>
+        <p>
+          Ese código vive <strong>en los themes instalados de los merchants</strong>.
+          No controlamos cuándo se actualiza. La regla 23 ya prohíbe renombrar
+          códigos que son contrato con el frontend; este caso es más estricto
+          todavía. Va al catálogo <code>Errors</code> con ese valor exacto.
+        </p>
+      </div>
+
+      <p>Los otros contratos que se mantienen letra por letra:</p>
+      <ul>
+        <li>
+          La forma de la respuesta del proxy GET:
+          <code>{ clientHash, hierarchy, products }</code>, con
+          <code>products</code> indexado por SKU.
+        </li>
+        <li>
+          Los ocho valores de <code>target</code> del punto 3, con su ortografía exacta.
+        </li>
+        <li>
+          Que un SKU sin match en Shopify quede <strong>ausente</strong> del objeto
+          <code>products</code>. Nunca se sintetiza un producto placeholder.
+        </li>
+        <li>
+          Las rutas: <code>/apps/vrein-proxy</code> para el storefront y los paths de
+          webhooks declarados en <code>shopify.app.toml</code>.
+        </li>
+      </ul>
+    </section>
+
+    <!-- 7 -->
+    <section id="sdk">
+      <h2><span class="num">07</span> Lo que hay que construir a mano</h2>
+      <p class="section-lede">
+        Acá está el verdadero trabajo de la migración, y no son las 880 líneas del
+        punto 1. Verificado contra la documentación: las librerías y plantillas
+        oficiales de Shopify cubren Ruby, Node y React Router. <strong>.NET figura
+        entre las mantenidas por la comunidad</strong> — ShopifySharp.
+      </p>
+
+      <p>
+        Hoy <code>@shopify/shopify-app-react-router</code> resuelve gratis cinco
+        cosas que pasan a ser código propio del equipo:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Capacidad</th><th>Dónde se usa hoy</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>OAuth e instalación</td><td><code>shopify.server.ts</code></td></tr>
+            <tr><td>Session storage</td><td><code>PrismaSessionStorage</code> → tabla <code>Session</code></td></tr>
+            <tr><td>Session token embebido / token exchange</td><td><code>authenticate.admin</code> — 4 llamadas</td></tr>
+            <tr><td>Verificación HMAC del app proxy</td><td><code>authenticate.public.appProxy</code> — 2 llamadas</td></tr>
+            <tr><td>Verificación HMAC de webhooks</td><td><code>authenticate.webhook</code> — 3 llamadas</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        ShopifySharp cubre buena parte —OAuth, GraphQL, verificación de webhooks,
+        validación de session tokens— pero no es un reemplazo uno a uno y no lo
+        mantiene Shopify. <strong>Esto no está contemplado en el presupuesto
+        actual.</strong> Conviene dimensionarlo antes de comprometer fechas.
+      </p>
+
+      <h3>Las dos firmas son distintas, y confundirlas falla en silencio</h3>
+
+      <p>
+        Este es el error más caro que se puede cometer en esta migración. La
+        verificación del app proxy y la de webhooks <strong>no comparten
+        algoritmo</strong>: distinta fuente, distinta codificación. Quien asuma que
+        son la misma va a escribir una que funciona y otra que rechaza todo, o peor,
+        que acepta todo.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th></th><th>App proxy</th><th>Webhooks</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Dónde viene</td><td>query param <code>signature</code></td><td>header <code>X-Shopify-Hmac-SHA256</code></td></tr>
+            <tr><td>Sobre qué se calcula</td><td>los demás query params</td><td>el <strong>body crudo</strong></td></tr>
+            <tr><td>Preparación</td><td>quitar <code>signature</code>, ordenar alfabéticamente como <code>nombre=valor</code>, concatenar</td><td>ninguna</td></tr>
+            <tr><td>Algoritmo</td><td>HMAC-SHA256</td><td>HMAC-SHA256</td></tr>
+            <tr><td>Codificación</td><td><strong>hexadecimal</strong></td><td><strong>base64</strong></td></tr>
+            <tr><td>Clave</td><td colspan="2">el client secret de la app, en ambos casos</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout alert">
+        <span class="label">Trampa específica de ASP.NET Core · el body crudo</span>
+        <p>
+          La documentación de Shopify avisa explícitamente:
+          <em>«HMAC verification requires the raw request body. If you're using a
+          body parser middleware like <code>express.json()</code>, it parses the body
+          before your verification code runs.»</em>
+        </p>
+        <p>
+          En ASP.NET Core el equivalente es el model binding. Si el filtro de
+          verificación lee un DTO ya deserializado y vuelve a serializarlo para
+          calcular el HMAC, <strong>nunca va a coincidir</strong> — cambian espacios,
+          orden de propiedades, escapes. Hay que habilitar
+          <code>EnableBuffering()</code> y leer el stream crudo
+          <strong>antes</strong> de cualquier binding, y después rebobinarlo.
+        </p>
+        <p>
+          Y en ambas verificaciones, la comparación va con
+          <code>CryptographicOperations.FixedTimeEquals</code>, nunca con
+          <code>==</code> ni <code>SequenceEqual</code>: una comparación que corta al
+          primer byte distinto filtra la firma por tiempo.
+        </p>
+      </div>
+
+      <div class="callout alert">
+        <span class="label">No hardcodear la lista de parámetros del proxy</span>
+        <p>
+          La documentación es explícita: <em>«You shouldn't assume that the
+          parameters that are listed above are the only parameters that'll be used.
+          Shopify updates functionality often, so new parameters can be
+          introduced.»</em>
+        </p>
+        <p>
+          O sea: la verificación toma <strong>todos</strong> los query params que
+          llegaron menos <code>signature</code>, sean los que sean. Quien codifique a
+          mano la lista <code>shop</code>, <code>path_prefix</code>,
+          <code>timestamp</code>, <code>logged_in_customer_id</code> va a tener una
+          app que funciona hasta el día que Shopify agregue un parámetro, y después
+          rechaza todo el tráfico del storefront sin haber cambiado una línea.
+        </p>
+      </div>
+
+      <h3>El resto de la superficie de autenticación</h3>
+
+      <ul>
+        <li>
+          <strong>Session token embebido.</strong> App Bridge entrega un ID token
+          (JWT) en el navegador; el servidor valida su firma con el client secret y
+          lo intercambia por un access token. Es lo que hoy hace
+          <code>authenticate.admin</code> en cuatro llamadas.
+        </li>
+        <li>
+          <strong>OAuth e instalación.</strong> El flujo de autorización, los
+          <code>redirect_urls</code> y el manejo de scopes.
+          <code>AppDistribution.AppStore</code> y
+          <code>expiringOfflineAccessTokens</code> están hoy en
+          <code>shopify.server.ts</code>: los tokens que expiran obligan a manejar
+          refresh, y por eso el esquema tiene <code>refreshToken</code> y
+          <code>refreshTokenExpires</code>.
+        </li>
+        <li>
+          <strong>Session storage.</strong> Con Node fuera, el esquema de
+          <code>Session</code> deja de estar dictado por
+          <code>PrismaSessionStorage</code>. EF Core lo define libremente — pero el
+          contenido sigue siendo el que Shopify necesita.
+        </li>
+        <li>
+          <strong>Cabeceras del iframe.</strong> Hoy
+          <code>addDocumentResponseHeaders()</code> pone el CSP
+          <code>frame-ancestors</code> en cada respuesta de documento. Sin ese header
+          el admin embebido no carga: el navegador bloquea el iframe. Es fácil de
+          olvidar porque hoy es invisible.
+        </li>
+      </ul>
+    </section>
+
+    <!-- 8 -->
+    <section id="decisiones">
+      <h2><span class="num">08</span> Decisiones tomadas</h2>
+      <p class="section-lede">
+        No quedan decisiones abiertas del lado del backend. Acá queda registrado
+        el porqué de cada una. Lo que sigue pendiente son consultas a terceros,
+        listadas al final del punto 9.
+      </p>
+
+      <h3 class="subhead">1 · El admin embebido migra a .NET</h3>
+
+      <p>
+        <strong>Decidido por criterio técnico.</strong> El argumento que cerró la
+        discusión: dejarlo en Node significaba dos runtimes escribiendo las mismas
+        dos tablas, y por lo tanto dos despliegues permanentes. Se elige un solo
+        runtime.
+      </p>
+
+      <p>
+        Conviene dejar escrito el análisis, porque explica el costo que se está
+        aceptando y el que se está evitando. Punto de partida:
+        <code>app._index.tsx</code> tiene tres bloques y <strong>dos son
+        backend</strong>.
+      </p>
+
+      <ul class="parts">
+        <li>
+          <b>13–24</b> — <code>loader</code>: <code>authenticate.admin()</code>
+          y lectura de <code>Config</code>. Backend.
+        </li>
+        <li>
+          <b>27–76</b> — <code>action</code>: <code>authenticate.admin()</code>
+          y <code>db.config.upsert()</code>. Backend, y el
+          <strong>único camino de escritura de la tabla de tenant</strong>.
+        </li>
+        <li>
+          <b>78–198</b> — <code>Index()</code>: Polaris y App Bridge.
+          Esto sí es solo UI.
+        </li>
+      </ul>
+
+      <p>
+        Sobre esa base se establecieron cuatro cosas. Las tres primeras siguen
+        siendo referencia útil durante la implementación; la cuarta es la que
+        inclinó la decisión.
+      </p>
+
+      <div class="callout ok">
+        <span class="label">Establecido 1 · el admin no se despliega en Shopify</span>
+        <p class="invariant">
+          Shopify no hostea tu admin. Es una página web en tu servidor, y Shopify
+          la carga dentro de un iframe.
+        </p>
+        <p>
+          La prueba está en el propio repo, y no hace falta ir a la documentación.
+          <code>shopify.app.toml:5</code> dice:
+        </p>
+<pre><code>application_url = "https://oriental-freeware-usc-yearly.trycloudflare.com"</code></pre>
+        <p>
+          Eso es <strong>un túnel de Cloudflare a la máquina de quien desarrolla</strong>.
+          Si Shopify hospedara el admin, esa línea no tendría ningún sentido. Shopify
+          no guarda tu app: guarda una URL y la abre.
+        </p>
+        <p>
+          Dos evidencias más, del mismo repo.
+          <code>entry.server.tsx:91</code> llama a
+          <code>addDocumentResponseHeaders()</code> en cada respuesta de documento:
+          esa función pone el header CSP <code>frame-ancestors</code> para que el
+          admin de la tienda tenga permiso de meter tu página en un iframe. Si no
+          fuese un iframe, ese header no haría falta. Y
+          <code>_index/route.tsx:11</code> redirige a <code>/app</code> cuando
+          detecta <code>?shop=</code> en la query — porque así es como Shopify llega.
+        </p>
+
+        <h3>El flujo completo</h3>
+        <ul class="parts">
+          <li><b>1</b> — <code>application_url</code> del TOML apunta a tu servidor.</li>
+          <li><b>2</b> — El merchant instala la app; Shopify la registra para esa tienda.</li>
+          <li><b>3</b> — El merchant hace clic en Apps → Vrein en la barra lateral.</li>
+          <li><b>4</b> — Shopify dibuja su propio chrome y coloca <strong>un iframe</strong> en el área de contenido.</li>
+          <li><b>5</b> — El <code>src</code> de ese iframe es tu <code>application_url</code> con <code>?shop=…&amp;host=…&amp;embedded=1</code>.</li>
+          <li><b>6</b> — Tu servidor responde HTML. Ese HTML carga App Bridge.</li>
+        </ul>
+
+        <p>
+          <strong>El admin es una ruta más de tu servidor.</strong> Hoy es
+          <code>/app</code> en el servidor de Node.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Pregunta habitual</th><th>Respuesta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>¿El admin se despliega por separado?</td><td><strong>No.</strong> Es una ruta del mismo servidor que el backend.</td></tr>
+              <tr><td>¿Se instala junto con la extensión en la tienda?</td><td><strong>No.</strong> Las extensiones se suben a Shopify; el admin vive en tu servidor. Son cosas distintas.</td></tr>
+              <tr><td>¿Hay que ponerlo en una URL para que Shopify lo levante?</td><td><strong>Sí, y esa es exactamente la mecánica</strong>: <code>application_url</code>.</td></tr>
+              <tr><td>¿Cómo accede el cliente?</td><td>Desde la barra lateral del admin de su tienda. Shopify pone tu URL en un iframe.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          Se han hecho comparaciones con VTEX y con Tiendanube para entender el
+          modelo. Para el admin y el backend,
+          <strong>Shopify se parece más a VTEX</strong>: van juntos de forma
+          natural, en el mismo servidor. Lo único genuinamente separado son las
+          extensiones, que se suben con el CLI.
+        </p>
+      </div>
+
+      <div class="callout ok">
+        <span class="label">Establecido 2 · EF Core puede quedarse con el esquema</span>
+        <p>
+          <strong>No existe ninguna restricción de Shopify sobre la base de datos.</strong>
+          Shopify nunca la toca y no sabe que existe; su único requisito es que los
+          access tokens se persistan de forma segura. La forma de la tabla
+          <code>Session</code> la impone
+          <code>@shopify/shopify-app-session-storage-prisma</code>, no Shopify — y el
+          session storage es enchufable: hay diez adaptadores oficiales
+          (postgresql, mysql, redis, drizzle, dynamodb, mongodb, sqlite, kv, memory,
+          prisma) más una interfaz documentada para escribir uno propio.
+        </p>
+        <p>
+          Con eso, <strong>EF Core es dueño del esquema y de las migraciones</strong>.
+          Este hallazgo es el que destrabó la decisión de la que salió este punto:
+          mostró que dejar el admin en Node no chocaba contra ninguna restricción de
+          plataforma, y que la elección era de costo operativo y no de posibilidad
+          técnica.
+        </p>
+        <p>
+          <em>Al migrar todo, la parte operativa de este hallazgo se vuelve
+          innecesaria.</em> Se había previsto pasar Prisma a modo database-first
+          —sacarle <code>prisma migrate deploy</code> y regenerar
+          <code>schema.prisma</code> con <code>prisma db pull</code> después de cada
+          migración de EF Core—. Con Node fuera de producción no queda cliente de
+          Prisma que sincronizar: EF Core es dueño y punto, sin baile de dos pasos.
+          <strong>Lo que sí sobrevive es la consecuencia de fondo</strong>: la forma
+          de la tabla <code>Session</code> ya no la dicta ninguna librería, así que
+          EF Core la define libremente mientras el contenido siga siendo el que
+          Shopify necesita.
+        </p>
+        <p>
+          Dos precisiones para no tropezar. Primero: de las dos tablas,
+          <strong>solo <code>Session</code> tiene alguna restricción</strong>;
+          <code>Config</code> es tabla propia de la app y EF Core la define sin
+          condicionamientos. Segundo, y es el detalle que muerde —
+          <strong>los tipos de columna tienen que coincidir exactamente</strong>.
+          La migración actual usa <code>TIMESTAMP(3)</code> sin zona horaria, y
+          Npgsql mapea <code>DateTime</code> a <code>timestamp with time zone</code>
+          por defecto. Hay que configurarlo explícitamente, igual que
+          <code>BIGINT</code> en <code>userId</code> y <code>SERIAL</code> en
+          <code>Config.id</code>.
+        </p>
+        <p>
+          Esa precisión de tipos <strong>sigue vigente</strong>: aunque ya no haya
+          Prisma del otro lado, las tablas existentes se crearon con esos tipos y la
+          migración de EF Core tiene que reproducirlos o los datos actuales no
+          entran.
+        </p>
+      </div>
+
+      <div class="callout ok">
+        <span class="label">Establecido 3 · la parte de UI es barata</span>
+        <p>
+          Polaris y App Bridge <strong>no dependen del backend</strong>, y ningún
+          lenguaje de servidor «los provee». Son dos scripts de navegador:
+        </p>
+<pre><code>&lt;script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.shopify.com/shopifycloud/polaris.js"&gt;&lt;/script&gt;</code></pre>
+        <p>
+          La app de Node de hoy tampoco «tiene» App Bridge: sirve una página que
+          carga el script de Shopify. Y sobre Polaris la documentación es explícita
+          — sus componentes <em>«work like native HTML elements. You can use them in
+          any framework or with vanilla JavaScript»</em>. <code>&lt;s-page&gt;</code>
+          y <code>&lt;s-button&gt;</code> no son componentes de React: son custom
+          elements del navegador, y funcionan igual servidos desde una Razor Page.
+        </p>
+        <p>
+          Migrar el admin a .NET es entonces: una Razor Page con los dos scripts,
+          el mismo markup, y el <code>action</code> como endpoint POST.
+          <strong>Se van React y React Router; Polaris y App Bridge se quedan
+          idénticos.</strong> App Bridge además no es una dependencia de la que
+          convenga zafar: es lo que da session tokens sin cookies de terceros.
+        </p>
+        <p>
+          Lo caro de migrar el admin nunca fue el formulario —un input, guardar,
+          editar, cancelar y un toast—. Son el OAuth y el token exchange, y eso no
+          se abarata por cambiar React por Razor.
+        </p>
+      </div>
+
+      <div class="callout alert">
+        <span class="label">Establecido 4 · el motivo de la decisión — dos despliegues</span>
+        <p>
+          <em>Escenario evaluado y descartado. Se registra el porqué; no hay nada
+          acá que planificar.</em>
+        </p>
+        <p>
+          Dejar el admin en Node obligaba a <strong>dos artefactos
+          desplegables</strong> — no por el reparto de lecturas y escrituras, sino
+          por algo más simple: C# y JavaScript no corren en el mismo proceso, y
+          meterlos en un contenedor con un supervisor esconde la complejidad en vez
+          de eliminarla. Esos dos despliegues habrían compartido base
+          (<code>DATABASE_URL</code>), <code>SHOPIFY_API_SECRET</code> y releases
+          coordinados en cada cambio de esquema, con <code>application_url</code>
+          apuntando al servidor que <em>no</em> tiene la lógica.
+        </p>
+        <p>
+          El dato que cerró la discusión salió de mapear todos los accesos a la base
+          (<strong>ver el inventario en el punto 3</strong>): el reparto no era
+          «Node escribe, .NET lee» — <strong>los dos runtimes escribían las dos
+          tablas</strong>. Con la migración total eso desaparece: las nueve
+          operaciones pasan a un único runtime.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Escenario</th><th class="n">Deploys de infra propia</th><th>Node en producción</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>El admin se quedaba en Node <em>(descartado)</em></td><td class="n">2</td><td>Sí</td></tr>
+              <tr><td><strong>El admin migra a .NET</strong> <em>(elegido)</em></td><td class="n">1</td><td>No, solo CLI de desarrollo</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          Las extensiones no cuentan acá: se suben a Shopify con el CLI, no se
+          despliegan en infraestructura propia.
+        </p>
+      </div>
+
+      <div class="callout">
+        <span class="label">Nota de flujo · cómo se sincroniza la URL</span>
+        <p>
+          El TOML tiene <code>automatically_update_urls_on_dev = true</code>
+          (<code>shopify.app.toml:9</code>). En desarrollo, <code>shopify app dev</code>
+          levanta el túnel y <strong>reescribe solo <code>application_url</code></strong>
+          apuntándolo ahí. Ese es todo el mecanismo de sincronización: el CLI
+          editando el TOML, nada más.
+        </p>
+        <p>
+          Consecuencia concreta si el admin migra: ese túnel tiene que apuntar al
+          servidor de .NET (<code>dotnet run</code>), no a Vite. Conviene escribirlo
+          antes de que alguien se choque con que <code>shopify app dev</code> intenta
+          levantar un proyecto Node que ya no existe.
+        </p>
+      </div>
+
+      <div class="callout">
+        <span class="label">La decisión</span>
+        <p class="invariant">
+          El admin embebido migra a .NET. Un runtime, un despliegue, Node fuera
+          de producción.
+        </p>
+        <p>
+          Se acepta el costo de reescribir el formulario y, sobre todo, de
+          construir el OAuth y el token exchange a mano (punto 7). Se evita el
+          costo permanente de dos despliegues con estado compartido entre dos
+          runtimes.
+        </p>
+        <p>
+          Consecuencias operativas inmediatas: <code>application_url</code> pasa a
+          apuntar al servidor .NET; el admin es una ruta más de ese servidor; el
+          túnel de <code>shopify app dev</code> tiene que apuntar a
+          <code>dotnet run</code>; y EF Core queda como dueño absoluto del esquema,
+          sin ningún <code>prisma db pull</code> de por medio.
+        </p>
+      </div>
+
+      <h3 class="subhead">Las demás, cerradas</h3>
+
+      <ul class="decisions">
+        <li>
+          <span class="who">Cerrada · existe, y se duplica</span>
+          <span class="q">El Value Object <code>ClientHash</code></span>
+          <div class="why">
+            <p>
+              Existe: <code>Core/Domain/ValueObjects/ClientHash.cs</code>, regex
+              <code>^[a-z0-9]+_[a-z0-9]{8}$</code> — un solo guion bajo, sufijo de
+              exactamente 8 caracteres, minúsculas alfanuméricas. Devuelve
+              <code>Result&lt;ClientHash&gt;</code>.
+              <code>Create(string value)</code> valida sin normalizar;
+              <code>Reconstitute</code> no valida, solo repositorios.
+            </p>
+            <p>
+              <strong>Se duplica, no se empaqueta.</strong> No hay precedente de
+              packaging en panelv3 —una sola solution, cinco proyectos, todo por
+              <code>ProjectReference</code>, sin <code>nuget.config</code> ni
+              <code>Directory.Build.props</code>—, y un feed NuGet para esto ataría
+              el deploy de una app de Shopify al de un panel de control.
+            </p>
+            <p>
+              La condición: <strong>lo que no puede divergir es el regex</strong>.
+              Se comparte como fixture de conformidad —archivo de datos plano, no
+              código— con un chequeo de CI que compare checksums entre repos.
+            </p>
+            <p>
+              Nuestra superficie es menor de lo que parece: somos consumidores, el
+              merchant pega el hash en un formulario. Nunca minteamos. Alcanza con
+              la sobrecarga validante; no hacen falta
+              <code>Create(alias, suffix)</code> ni <code>SanitizeAlias</code>.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="who">Cerrada · base propia</span>
+          <span class="q">Topología de base respecto de panelv3</span>
+          <span class="why">
+            <strong>No se comparte base.</strong> panelv3 corre cinco DbContext
+            sobre una única connection string (<code>vrein_control_panel</code>).
+            Compartirla nos volvería un segundo escritor sobre un esquema ajeno,
+            con cinco historiales de migraciones que no controlamos, y una
+            migración suya podría romper nuestro deploy. Además, una app pública de
+            la App Store tiene que sobrevivir con independencia. La verificación de
+            existencia del hash se hace por endpoint, no por join.
+          </span>
+        </li>
+        <li>
+          <span class="who">Cerrada · ~200 líneas, no 1100</span>
+          <span class="q">Alcance de la duplicación de <code>Core/Common</code></span>
+          <span class="why">
+            El patrón Result se duplica sin discusión: <code>Result.cs</code> (51),
+            <code>Error.cs</code> (45), <code>ValidationResult.cs</code> (29),
+            <code>PagedResult.cs</code> (17). <code>IClock</code> e
+            <code>IRandomProvider</code> son interfaces de un método.
+            <strong>El catálogo <code>Errors.cs</code> (932 líneas) NO se copia</strong>,
+            y no por tamaño: la regla 23 dice que los códigos son contrato con el
+            frontend, y ese frontend es el de panelv3. El nuestro es otro, así que
+            es otro contrato. Catálogo propio, namespace propio, cero colisión
+            posible porque los códigos nunca comparten una respuesta HTTP.
+            <strong>Excepción:</strong> si algún día construimos API para el panel,
+            nuestros errores empiezan a viajar a su frontend y ahí sí hay que
+            coordinar.
+          </span>
+        </li>
+        <li>
+          <span class="who">Cerrada · la respuesta es sí</span>
+          <span class="q">Dos superficies de endpoints en un mismo host</span>
+          <span class="why">
+            Lo más fácil de la lista: prefijos de ruta en ASP.NET Core. Además está
+            verificado que <code>[app_proxy] url</code> acepta una URL absoluta y
+            que el <code>uri</code> de los webhooks también — aunque con todo en un
+            solo host ya ni siquiera hace falta usar esa flexibilidad.
+          </span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 9 -->
+    <section id="orden">
+      <h2><span class="num">09</span> Orden de trabajo</h2>
+      <p class="section-lede">
+        Misma regla de oro que la auditoría de panelv3: un slice, tests verdes,
+        commit. Nunca encadenar dos slices sin verde en el medio.
+      </p>
+
+      <ol class="slices">
+        <li>
+          <div>
+            <span class="t">Esqueleto de la solución</span>
+            <span class="d">Core / Application / Infrastructure / Apis + Backend.Tests espejando la estructura. El patrón Result desde el minuto cero —las ~142 líneas duplicadas de panelv3— y un catálogo <code>Errors</code> <strong>propio y vacío</strong>: no se copian las 932 líneas del panel (punto 8).</span>
+          </div>
+        </li>
+        <li>
+          <div>
+            <span class="t">Persistencia y tenant</span>
+            <span class="d">EF Core, la tabla de resolución shop → ClientHash, el VO <code>ClientHash</code> —duplicado y solo con la sobrecarga validante— más su fixture de conformidad, y el fake in-memory del repositorio en <code>Helpers/</code>. <strong>Los tipos de columna se configuran explícitos</strong>: <code>TIMESTAMP(3)</code> sin zona, <code>BIGINT</code> en <code>userId</code>, <code>SERIAL</code> en <code>Config.id</code>. El default de Npgsql no sirve.</span>
+          </div>
+        </li>
+        <li>
+          <div>
+            <span class="t">OAuth, sesiones y token exchange</span>
+            <span class="d"><strong>El slice más pesado, y va temprano porque casi todo depende de él.</strong> Instalación, <code>Session</code> en EF Core, validación del ID token de App Bridge e intercambio por access token. Sin esto no hay Admin GraphQL, y sin Admin GraphQL no hay enriquecimiento de productos.</span>
+          </div>
+        </li>
+        <li>
+          <div>
+            <span class="t">Filtro HMAC del app proxy</span>
+            <span class="d">Firma hexadecimal sobre los query params ordenados, sin lista hardcodeada. La excepción A y el invariante del punto 4, juntos. Con tests de aceptación de dos tiendas antes de que exista un solo caso de uso.</span>
+          </div>
+        </li>
+        <li>
+          <div>
+            <span class="t">Chequeo continuo de habilitación</span>
+            <span class="d"><strong>Va antes del switchboard a propósito.</strong> Cliente de la API de habilitación de panelv3 —puerto <code>IClientEnablementService</code>, por capacidad y no por proveedor (regla 18)— evaluado <strong>en el camino de servido, no una sola vez al vincular</strong>. Cubre las tres capas del punto 4: estado del cliente, estado de la suscripción y flag del módulo. Si se construye después del switchboard, la compuerta se retrofitea, y eso es exactamente como se olvida.</span>
+          </div>
+        </li>
+        <li>
+          <div>
+            <span class="t">Switchboard de Braindw</span>
+            <span class="d">Los ocho targets como casos de uso sobre <code>ITrackingService</code> / <code>IRecommendationService</code>, con los HttpClients tipados detrás, y el <code>Date.now()</code> del capture por defecto detrás de <code>IClock</code>. <strong>Regla transversal: el <code>clientHash</code> es opaco y no se parsea.</strong> Siete targets se portan directo; <code>SEARCH_SUGGEST</code> —el único que hoy lo parte— <strong>está bloqueado</strong> hasta que Braindw defina qué espera en <code>els/{client}</code>, ver el cierre de esta sección.</span>
+          </div>
+        </li>
+        <li>
+          <div>
+            <span class="t">Enriquecimiento de productos</span>
+            <span class="d">Adapter de Admin GraphQL, consulta por SKU, indexado por SKU, sin placeholders. Depende del access token del slice 3.</span>
+          </div>
+        </li>
+        <li>
+          <div>
+            <span class="t">Webhooks y health</span>
+            <span class="d">Los tres webhooks con HMAC base64 sobre el <strong>body crudo</strong> —con <code>EnableBuffering()</code> y lectura del stream antes del model binding, o la firma nunca coincide— y <code>AddHealthChecks()</code>. En el de GDPR, <strong>el borrado de las dos tablas va en una transacción explícita de EF Core</strong>, no en dos <code>SaveChanges</code> (punto 3).</span>
+          </div>
+        </li>
+        <li>
+          <div>
+            <span class="t">Admin embebido</span>
+            <span class="d">Razor Page con los dos scripts de CDN y el mismo markup de Polaris; el <code>action</code> como endpoint POST. <strong>Con el lock de reasignación activo desde el primer commit</strong> (fix 1 del punto 4), no comentado como está hoy. Acá se usa la habilitación del slice 5 en su <em>otro</em> momento: al vincular, para rechazar un hash no habilitado con un mensaje claro al merchant. Sin olvidar el CSP <code>frame-ancestors</code>, o el iframe no carga.</span>
+          </div>
+        </li>
+        <li>
+          <div>
+            <span class="t">Docker y arranque</span>
+            <span class="d">Recién acá. Con la solución compilando y en verde, el contenedor es mecánico. Un solo servicio, no dos.</span>
+          </div>
+        </li>
+        <li>
+          <div>
+            <span class="t">Superficie Tiendanube</span>
+            <span class="d">Segundo adaptador sobre casos de uso que ya existen y ya están probados.</span>
+          </div>
+        </li>
+      </ol>
+
+      <div class="callout">
+        <span class="label">Slice 5 · dos decisiones que hay que tomar explícitas</span>
+        <p>
+          Un chequeo en el camino de servido no puede pegarle a panelv3 en cada
+          request del storefront. Dos cosas se deciden acá o se deciden solas, que
+          es peor:
+        </p>
+        <ul>
+          <li>
+            <strong>La ventana de caché.</strong> Es el retardo máximo entre que un
+            cliente se suspende y deja de ser servido. Corta cuesta latencia y
+            carga sobre el panel; larga alarga la ventana de servicio indebido.
+            Que salga de una conversación con negocio, no de un número puesto al
+            azar en una constante.
+          </li>
+          <li>
+            <strong>El modo de falla cuando panelv3 no responde.</strong>
+            <em>Fail-closed</em> apaga carruseles y búsqueda en cada hipo del panel;
+            <em>fail-open</em> sigue sirviendo a un cliente que quizá esté
+            suspendido. Para una app de storefront que ya degrada con elegancia
+            —los carruseles se ocultan y queda el contenido nativo del tema— hay
+            argumento para fail-open con TTL acotado, pero <strong>tiene que quedar
+            escrito como decisión</strong>, con el techo de la ventana explícito.
+          </li>
+        </ul>
+        <p>
+          Ojo con la asimetría: <code>PERSISTENCE</code> y <code>AB_TEST</code>
+          transportan datos personales del comprador (punto 3). Para esas dos rutas
+          fail-open significa seguir mandando PII de un cliente cancelado. Puede
+          justificar modo de falla distinto según el target.
+        </p>
+      </div>
+
+      <div class="callout alert">
+        <span class="label">Consultas abiertas a terceros · con dueño asignado</span>
+        <p>
+          Ninguna la resuelve el equipo de backend de esta migración por su cuenta, y
+          ninguna frena el arranque — pero tres bloquean trabajo concreto más adelante.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Pregunta</th><th>A quién</th><th>Qué bloquea</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Qué espera <code>els/{client}</code> en el path. El hash completo ya viaja en <code>hash=</code> del mismo request, así que el segmento no es identidad: es un nombre de índice o routing. El fallback del código es el literal <code>"brain"</code>.</td>
+                <td>Braindw</td>
+                <td><code>SEARCH_SUGGEST</code>, slice 6</td>
+              </tr>
+              <tr>
+                <td>Si el <code>client_key</code> que tipea el merchant es efectivamente el <code>clientHash</code> de panelv3. Nadie contrastó todavía un valor real. Cierra corriendo <code>SELECT ClientHash FROM clients WHERE ClientHash !~ '^[a-z0-9]+_[a-z0-9]{8}$'</code> — cero filas confirma el contrato sobre el universo completo.</td>
+                <td>Braindw / panelv3</td>
+                <td>El modelo de tenant entero</td>
+              </tr>
+              <tr>
+                <td><strong>Construir el endpoint de habilitación</strong> especificado en el punto 4. Hoy no existe en panelv3 —los únicos <code>[AllowAnonymous]</code> son <code>auth/*</code>, <code>register/*</code> y <code>plans</code>—, no está en estos slices porque es trabajo del panel, y hasta esta versión no tenía dueño asignado.</td>
+                <td>panelv3 · backend</td>
+                <td>Fix 3 del punto 4; el chequeo continuo del slice 5</td>
+              </tr>
+              <tr>
+                <td>Hay dos integraciones con Shopify en direcciones opuestas: panelv3 guarda el Admin API token del merchant y llama a Shopify; esta app hace OAuth y obtiene el suyo. El merchant hace dos setups. <strong>Y tiene un borde técnico:</strong> el slice 7 necesita un access token para Admin GraphQL, y panelv3 ya tiene uno contra la misma tienda. Dos tokens con scopes que pueden divergir — el enriquecimiento del panel y el nuestro verían catálogos distintos sin que nadie entienda por qué.</td>
+                <td>Producto · con revisión de backend</td>
+                <td>Nada en el arranque; ruido en el slice 7</td>
+              </tr>
+              <tr>
+                <td>Cardinalidad. <code>PlatformIntegration.ClientHash</code> tiene índice único en panelv3 — una integración por cliente. Acá el índice único está en <code>shop</code>, así que N tiendas pueden compartir hash. Nuestro modelo admite algo que el suyo no representa.</td>
+                <td>Producto</td>
+                <td>Nada técnico</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Sobre la primera: <strong>el radio es una línea</strong>. De los ocho
+          targets, <code>SEARCH_SUGGEST</code> es el único que parsea el hash; los
+          otros siete lo pasan intacto. Y la regla que queda escrita para todos es
+          la misma — <strong>el <code>clientHash</code> es opaco y no se
+          parsea</strong>. El prefijo viene truncado a 20 caracteres y no es único:
+          <code>Mi Tienda</code>, <code>mi-tienda</code>, <code>MI_TIENDA</code> y
+          <code>Mi.Tienda!</code> sanean todos a <code>mitienda</code>, y la
+          unicidad de panelv3 está garantizada sobre el hash completo, no sobre el
+          alias.
+        </p>
+      </div>
+
+      <div class="callout alert">
+        <span class="label">Se arrastran del proyecto actual · no los resuelve la migración</span>
+        <p>
+          Cuatro pendientes que viajan con el proyecto y que conviene atacar en esta
+          ventana, porque después nadie se acuerda:
+        </p>
+        <ul>
+          <li>
+            <strong>El secreto de Braindw está en la historia empujada del
+            repositorio.</strong> Verificado: se commiteó como
+            <code>const SECRET_CODE = "…"</code> literal. Pasarlo a
+            <code>BDW_SECRET_CODE</code> frenó las fugas nuevas, pero
+            <strong>el valor expuesto sigue necesitando rotación con el
+            proveedor</strong>. Cambiar de lenguaje no lo saca de la historia.
+          </li>
+          <li>
+            <strong><code>application_url</code> apunta a un túnel de
+            desarrollo</strong> (<code>shopify.app.toml:5</code>) y
+            <strong><code>redirect_urls</code> a <code>example.com</code></strong>
+            (línea 32). Con el admin en .NET, los dos tienen que apuntar al servidor
+            real antes de cualquier publicación.
+          </li>
+          <li>
+            <strong><code>customers/redact</code> no puede propagar el borrado.</strong>
+            Los servicios de Vrein no exponen endpoint de eliminación, así que el
+            webhook lo registra en vez de fingir que borró. Mantener ese
+            comportamiento honesto en la versión .NET hasta que exista el endpoint.
+          </li>
+          <li>
+            <strong>La app procesa el email del comprador</strong> cuando está
+            logueado, lo que la vuelve Protected Customer Data. Las dos rutas que lo
+            transportan están señaladas en el punto 3.
+          </li>
+        </ul>
+      </div>
+
+      <div class="callout">
+        <span class="label">Ventaja de arrancar de cero</span>
+        <p>
+          La auditoría de junio le encontró a panelv3 112 hallazgos, 40 de
+          severidad alta, contra sus propios lineamientos. Este proyecto puede
+          nacer cumpliéndolos en vez de heredar esa deuda. Es la única vez que
+          va a ser gratis.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    Fuentes verificadas contra el código de <code>vrein-components</code> en la
+    fecha indicada, contra los lineamientos de
+    <code>.claude/skills/backend-architecture-guidelines</code> y
+    <code>backend-testing-guidelines</code>, y contra la documentación pública de
+    Shopify sobre librerías oficiales y configuración de app proxy y webhooks.
+  </footer>
+
+</div>

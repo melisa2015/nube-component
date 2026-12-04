@@ -43,7 +43,7 @@ const Slider: React.FC = () => {
 
     try {
       await request<ISliderConfig>({
-        url: '/admin/init/setting',
+        url: '/init/setting',
         method: 'POST',
         data: { hash: globalHash, enabled: true },
       });

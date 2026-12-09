@@ -9,7 +9,6 @@ import { handleCartView } from './handlers/handleCartView';
 import { handleLocationUpdate } from './handlers/handleLocationUpdate';
 import { handleVariantSelect } from './handlers/handleVariantSelect';
 import { resolveDebugOverrides } from './debug/debugOverrides';
-import { fetchProductByIdv2 } from './apis/NubeService';
 
 /**
  * Vrein Carousel App para TiendaNube usando NubeSDK Oficial
@@ -67,8 +66,7 @@ export async function App(nube: NubeSDK) {
     const contextBuilder = new ContextBuilder(storageService);
 
     const initialState: Readonly<NubeSDKState> = nube.getState();
-    //const storeId = initialState.store.id.toString();
-    const storeId = 8400239;
+    const storeId = initialState.store.id.toString();
 
     // El plugin (carruseles, banners, skeletons) solo opera para usuarios con
     // el modo debug activo (?vrein_debug=1). En producción no se registra
@@ -87,8 +85,6 @@ export async function App(nube: NubeSDK) {
       url: initialState.location.url,
     });
 
-    const product = await fetchProductByIdv2(386714805, storeId);
-    console.log('[NubeSDK] fetchProductByIdv2 result:', product);
     const guid = await storageService.getApiGuidv2(storeId);
 
     await handleLocationUpdate(nube, initialState, storeId, contextBuilder, storageService, guid);

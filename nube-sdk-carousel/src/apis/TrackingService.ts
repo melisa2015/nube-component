@@ -1,6 +1,9 @@
 import type { IStrategyContext } from "../services/ContextBuilder";
 import type { ISliderProductsResponsex, StrategyType } from "../types";
 import { apiClient } from "./apiClient";
+import { fetchProductByIdv2 } from "./NubeService";
+
+const DEFAULT_PRODUCT_IDS = [386714805, 386714929, 386715050];
 
 export async function fetchSliderByStrategy(
   storeId: string,
@@ -22,9 +25,20 @@ export async function fetchSliderByStrategy(
     );
 
     if (data?.carousels?.length > 0) {
-      console.log("[BrainDW] Fetching respuesta:", data);
+      console.log("[BrainDW] Fetching respuesta slider:", data);
+
+      for (const carousel of data.carousels) {
+        if (carousel.products?.length === 0) {
+          const fetched = await Promise.all(
+            DEFAULT_PRODUCT_IDS.map((id) => fetchProductByIdv2(id, Number(storeId)))
+          );
+          carousel.products = fetched.map((r) => r.product);
+          carousel.count = carousel.products.length;
+        }
+      }
     }
 
+    console.log("DATA SLIDER TRACKING: ", data);
     return data;
   } catch (error) {
     console.error("[BrainDW] Error fetching products:", error);

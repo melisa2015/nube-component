@@ -3,7 +3,7 @@ import type { ISliderProductsResponsex, StrategyType } from "../types";
 import { apiClient } from "./apiClient";
 import { fetchProductByIdv2 } from "./NubeService";
 
-const DEFAULT_PRODUCT_IDS = [386714805, 386714929, 386715050];
+const DEFAULT_PRODUCT_IDS = [386714805, 386714929, 386715050, 386797931, 386798088, 386798010];
 
 export async function fetchSliderByStrategy(
   storeId: string,

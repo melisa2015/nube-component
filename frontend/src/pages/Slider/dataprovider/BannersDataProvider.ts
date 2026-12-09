@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useFetch } from '@/hooks';
 import {
   BannerPosition,
+  IBannerStrategySettings,
   IBannerStrategiesResponse,
   StrategyType,
 } from '../slider.types';
@@ -70,10 +71,20 @@ const BannerDataProvider: React.FC<BannerDataProviderProps> = ({
         strategies: {},
       };
 
-      for (const key of Object.keys(
-        response.content?.strategies || {}
-      ) as StrategyType[]) {
-        const strategy = response.content!.strategies[key];
+      const strategyTypes: StrategyType[] = [
+        'home',
+        'product',
+        'category',
+        'search',
+      ];
+
+      const content = response.content as unknown as Record<
+        string,
+        IBannerStrategySettings | null
+      >;
+
+      for (const key of strategyTypes) {
+        const strategy = content[key];
 
         if (strategy) {
           normalizedStrategies.strategies[key] = {

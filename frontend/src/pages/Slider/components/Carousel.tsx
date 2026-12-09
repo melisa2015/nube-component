@@ -28,7 +28,51 @@ const CarouselContent: React.FC<CarouselContentProps> = ({
 
   useEffect(() => {
     if (design?.settings) {
-      setConfig(design.settings);
+      setConfig({
+        tags: design.settings.tags ?? DEFAULT_SLIDER_CONFIG.tags,
+        carousel: {
+          ...DEFAULT_SLIDER_CONFIG.carousel,
+          ...design.settings.carousel,
+          colors: {
+            ...DEFAULT_SLIDER_CONFIG.carousel.colors,
+            ...design.settings.carousel?.colors,
+          },
+          gap: {
+            ...DEFAULT_SLIDER_CONFIG.carousel.gap,
+            ...design.settings.carousel?.gap,
+            desktop: {
+              ...DEFAULT_SLIDER_CONFIG.carousel.gap.desktop,
+              ...design.settings.carousel?.gap?.desktop,
+            },
+            mobile: {
+              ...DEFAULT_SLIDER_CONFIG.carousel.gap.mobile,
+              ...design.settings.carousel?.gap?.mobile,
+            },
+          },
+          items: {
+            ...DEFAULT_SLIDER_CONFIG.carousel.items,
+            ...design.settings.carousel?.items,
+          },
+        },
+        card: {
+          ...DEFAULT_SLIDER_CONFIG.card,
+          ...design.settings.card,
+          order:
+            design.settings.card?.order ?? DEFAULT_SLIDER_CONFIG.card.order,
+        },
+        typography: {
+          ...DEFAULT_SLIDER_CONFIG.typography,
+          ...design.settings.typography,
+          titles: {
+            ...DEFAULT_SLIDER_CONFIG.typography.titles,
+            ...design.settings.typography?.titles,
+          },
+          texts: {
+            ...DEFAULT_SLIDER_CONFIG.typography.texts,
+            ...design.settings.typography?.texts,
+          },
+        },
+      });
     }
   }, [design?.settings]);
 

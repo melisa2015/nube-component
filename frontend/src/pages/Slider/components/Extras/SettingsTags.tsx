@@ -162,7 +162,7 @@ const SettingsTags: React.FC<Props> = ({ cucardas, updateCucarda }) => {
       </Text>
 
       <Tabs preSelectedTab={0}>
-        {cucardas.map((cucarda) => (
+        {(cucardas ?? []).map((cucarda) => (
           <Tabs.Item key={cucarda.id} label={cucarda.name}>
             <TagContent
               cucarda={cucarda}

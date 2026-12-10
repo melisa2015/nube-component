@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useFetch } from '@/hooks';
+import { idCarouselOptions } from '../utils/strategysconfig';
 import {
   SliderPosition,
   ISliderStrategiesResponse,
@@ -32,6 +33,16 @@ const SliderDataProvider: React.FC<SliderDataProviderProps> = ({
         method: 'GET',
       });
 
+      const resolveSliderId = (value: string, options: { label: string; value: string }[]) => {
+        const option = options.find((o) => o.value === value);
+        return option ? option.label : value;
+      };
+
+      const getOptions = (strategyKey: string) => {
+        if (strategyKey === 'no_search') return idCarouselOptions.nosearch;
+        return idCarouselOptions[strategyKey as keyof typeof idCarouselOptions];
+      };
+
       const normalizedStrategies: ISliderStrategiesResponse = {
         ...response.content,
         strategies: {}
@@ -41,12 +52,19 @@ const SliderDataProvider: React.FC<SliderDataProviderProps> = ({
         const strategy = response.content!.strategies[key];
 
         if (strategy) {
+          const options = getOptions(key);
           normalizedStrategies.strategies[key] = {
             ...strategy,
             sliders: strategy.sliders
               ? Array.isArray(strategy.sliders)
-                ? strategy.sliders
-                : [strategy.sliders]
+                ? strategy.sliders.map((s) => ({
+                    ...s,
+                    slider_id: s.slider_number ? resolveSliderId(s.slider_number, options) : s.slider_id,
+                  }))
+                : [{
+                    ...strategy.sliders,
+                    slider_id: strategy.sliders.slider_number ? resolveSliderId(strategy.sliders.slider_number, options) : strategy.sliders.slider_id,
+                  }]
               : [],
           };
         }

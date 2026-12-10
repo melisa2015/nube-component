@@ -66,10 +66,24 @@ const StrategyCarouselForm: React.FC<StrategyCarouselFormProps> = ({
   const [successMessage, setSuccessMessage] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string>('');
 
+  const resolveSliderId = (value: string, options: { label: string; value: string }[]) => {
+    const option = options.find((o) => o.value === value);
+    return option ? option.label : '';
+  };
+
   useEffect(() => {
     if (strategyType === 'search') {
-      setSearchFound(config?.sliders?.[0] ?? { slider_number: '', slider_id: '', slot: '' });
-      setSearchNotFound(noSearchConfig?.sliders?.[0] ?? { slider_number: '', slider_id: '', slot: '' });
+      const found = config?.sliders?.[0] ?? { slider_number: '', slider_id: '', slot: '' };
+      const notFound = noSearchConfig?.sliders?.[0] ?? { slider_number: '', slider_id: '', slot: '' };
+
+      setSearchFound({
+        ...found,
+        slider_id: found.slider_number ? resolveSliderId(found.slider_number, idCarouselOptions.search) : '',
+      });
+      setSearchNotFound({
+        ...notFound,
+        slider_id: notFound.slider_number ? resolveSliderId(notFound.slider_number, idCarouselOptions.nosearch) : '',
+      });
       setEnabled(config?.enabled ?? false);
       return;
     }
@@ -163,8 +177,11 @@ const StrategyCarouselForm: React.FC<StrategyCarouselFormProps> = ({
     const current = row === 'found' ? searchFound : searchNotFound;
     const updated = { ...current };
 
+    const options =
+      row === 'notFound' ? idCarouselOptions.nosearch : idCarouselOptions.search;
+
     if (key === 'slider_number') {
-      const selectedOption = idCarouselOptions.search.find(
+      const selectedOption = options.find(
         (option) => option.value === value,
       );
 
@@ -354,7 +371,7 @@ const StrategyCarouselForm: React.FC<StrategyCarouselFormProps> = ({
                             )
                           }
                         >
-                          {idCarouselOptions[strategyType].map((option) => (
+                          {idCarouselOptions.nosearch.map((option) => (
                             <Select.Option
                               key={option.value}
                               label={option.label}

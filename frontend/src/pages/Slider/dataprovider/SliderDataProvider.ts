@@ -53,19 +53,19 @@ const SliderDataProvider: React.FC<SliderDataProviderProps> = ({
 
         if (strategy) {
           const options = getOptions(key);
+          const slidersRaw = strategy.sliders as SliderPosition | SliderPosition[];
+          const slidersList = Array.isArray(slidersRaw)
+            ? slidersRaw
+            : slidersRaw
+              ? [slidersRaw]
+              : [];
+
           normalizedStrategies.strategies[key] = {
             ...strategy,
-            sliders: strategy.sliders
-              ? Array.isArray(strategy.sliders)
-                ? strategy.sliders.map((s) => ({
-                    ...s,
-                    slider_id: s.slider_number ? resolveSliderId(s.slider_number, options) : s.slider_id,
-                  }))
-                : [{
-                    ...strategy.sliders,
-                    slider_id: strategy.sliders.slider_number ? resolveSliderId(strategy.sliders.slider_number, options) : strategy.sliders.slider_id,
-                  }]
-              : [],
+            sliders: slidersList.map((s) => ({
+              ...s,
+              slider_id: s.slider_number ? resolveSliderId(s.slider_number, options) : s.slider_id,
+            })),
           };
         }
       }

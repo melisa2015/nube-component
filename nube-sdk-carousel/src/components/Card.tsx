@@ -116,7 +116,7 @@ export function CardItem({
     <LinkCard
       id={`container-card-${product.id}`}
       key={`card-${key}`}
-      href={`${data.url}?productId=${product.id}&shelfId=${sectionId}&type=bdw`}
+      href={`${data.url}productos/${product.handle.es}?productId=${product.id}&shelfId=${sectionId}&type=bdw`}
       variant="transparent"
       style={{
         width,

@@ -112,7 +112,7 @@ export async function renderAllSlots(
 
   try {
     if (isObjectEmpty(context) /*&& storeId === "5971871"*/) {
-      context = applyDebugHardcodes(context);
+      //context = applyDebugHardcodes(context);
     }
 
     // storeId/guid son constantes durante toda la sesión; la URL es lo único

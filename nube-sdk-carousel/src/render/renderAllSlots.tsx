@@ -111,7 +111,7 @@ export async function renderAllSlots(
   }
 
   try {
-    if (isObjectEmpty(context) && storeId === "5971871") {
+    if (isObjectEmpty(context) /*&& storeId === "5971871"*/) {
       context = applyDebugHardcodes(context);
     }
 

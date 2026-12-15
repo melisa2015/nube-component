@@ -72,7 +72,7 @@ const Name = styled(Text)`
   line-height: ${theme.typography.base.lineHeight};
   color: ${theme.color.text.high};
   margin-top: 0;
-  text-transform: uppercase;
+  
   text-overflow: ellipsis;
   overflow: hidden;
   -webkit-line-clamp: 2;
@@ -83,7 +83,7 @@ const Name = styled(Text)`
 const PriceNormal = styled(Text)`
   margin: 0;
   font-family: ${theme.typography.body.font};
-  font-size: ${theme.typography.base.fontSize};
+  
   line-height: ${theme.typography.base.lineHeight};
   color: ${theme.color.text.high};
 `;

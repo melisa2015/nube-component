@@ -28,6 +28,10 @@ const Container = styled(Box)`
   gap: 32px;
   align-items: flex-start;
 
+  @media (min-width: 1400px) {
+    max-width: 1280px !important;
+  }
+  
   @media (min-width: 576px) {
     max-width: 540px;
   }
@@ -43,7 +47,7 @@ const ContainerModal = styled(Container)`
 const Title = styled(Text)`
   font-family: ${theme.heading.font};
   font-weight: ${theme.heading.fontWeight};
-  text-transform: ${theme.heading.textTransform};
+  
   letter-spacing: ${theme.heading.letterSpacing};
   color: ${theme.color.text.high};
 `;

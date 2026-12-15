@@ -21,7 +21,6 @@ export async function getDesignConfig(
   }
 
   const config = await fetchPublicDiseñoConfig(storeId);
-  console.log("NOOOO", config)
   cachedDesignConfig = config;
   cachedStoreId = storeId;
   return config;

@@ -3,6 +3,7 @@ import type { IStrategyContext } from "../services/ContextBuilder";
 export function applyDebugHardcodes(data: IStrategyContext): IStrategyContext {
   const result: IStrategyContext = { ...data };
 
+  /*
   const categoryMap: Record<string, string> = {
     '35370955': '29810780', //PORTATILES
     '33097892': '21976403', //INFORMATICA
@@ -24,6 +25,29 @@ export function applyDebugHardcodes(data: IStrategyContext): IStrategyContext {
     'smart': 'camisa',
     'teclados': 'jean'
   };
+  */
+
+  const categoryMap: Record<string, string> = {
+    '35370955': '29810780', //PORTATILES
+    '33097892': '21976403', //INFORMATICA
+    '33744503': '21976403', //TELEFONOS
+    '33700956': '21976403', //TELEVISORES
+    '33097886': '29810780' //GAMING
+  };
+
+  const productMap: Record<string, string> = {
+    '386715050': '249445',
+    '386714929': '249447',
+    '386714805': '250895',
+    '386798088': '250953',
+    '386798010': '250955',
+    '386797931': '244606'
+  };
+      
+  const termMap: Record<string, string> = {
+    'remera': 'camisas',
+    'televisor': 'televisor'
+  };
 
   // HOME
   if (data.lastCategory) {
@@ -43,7 +67,7 @@ export function applyDebugHardcodes(data: IStrategyContext): IStrategyContext {
   }
 
   if (data.searchTerm?.length) {
-    let term = data.searchTerm.toLowerCase();
+    const term = data.searchTerm.toLowerCase();
 
     const match = Object.keys(termMap).find(key => term.includes(key));
     if (match) {

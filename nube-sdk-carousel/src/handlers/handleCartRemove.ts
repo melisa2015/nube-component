@@ -1,10 +1,11 @@
 import type { NubeSDKState, Customer } from "@tiendanube/nube-sdk-types";
+import { AsyncStorageService } from "../services";
 import { cartRemovePersistence } from "../apis/PersistenceServiceV2";
 import { cartRemoveMetrics } from "../apis/MetricsServiceV2";
 
 export async function handleCartRemove(
   state: NubeSDKState,
-  storageService: any,
+  _storageService: AsyncStorageService,
   guid: string
 ) {
   const payload = state.eventPayload;
@@ -20,7 +21,7 @@ export async function handleCartRemove(
     productId,
     url: state.location.url,
     guid,
-    email: (state.customer as Customer)?.contact.email ?? '',
+    email: (state.customer as Customer)?.contact?.email ?? '',
   });
 
   await cartRemoveMetrics({
@@ -29,7 +30,7 @@ export async function handleCartRemove(
     productId,
     url: state.location.url,
     guid,
-    email: (state.customer as Customer)?.contact.email ?? '',
+    email: (state.customer as Customer)?.contact?.email ?? '',
   });
 
 }

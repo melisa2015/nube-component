@@ -14,7 +14,7 @@ export interface IStorageData {
   events?: Array<{
     action: string;
     timestamp: number;
-    data: any;
+    data: unknown;
   }>;
   lastUrl?: string;
   debugMode?: boolean;

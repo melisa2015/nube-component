@@ -1,25 +1,31 @@
 import type {
   NubeComponent,
   NubeSDK,
-  UISlot
+  UISlot,
+  UISlotArg
 } from "@tiendanube/nube-sdk-types";
 import { Box } from "@tiendanube/nube-sdk-jsx";
-import { applyDebugHardcodes } from "../debug/applyDebugHardcodes";
-import { isObjectEmpty } from "../utils/isObjectEmpty";
 import { renderCarouselPorSlot } from "../render/carouselRenderer";
 import {
   getBannerData,
   buildBannerItems
 } from "../render/bannerRenderer";
-import { StrategyType, SlotRenderItem } from "../types";
+import { StrategyType, SlotRenderItem, ISaveDesignPayloadVrein } from "../types";
 import { IStrategyContext } from "../services/ContextBuilder";
 import {
   startCountdown,
   stopCountdown
 } from "../services/CountdownService";
 import { CarouselSkeleton } from "../components/CarouselSkeleton";
+import { getDesignConfig } from "../services/DesignConfigService";
 import { getSlotsEnabled } from "../functions/slotsenabled";
 import { DebugSlotLabel } from "../debug/DebugSlotLabel";
+
+// Los nombres de slot llegan de BrainDW como strings en runtime. El genérico
+// de render/clearSlot valida literales en el call site, así que un UISlot
+// amplio no es asignable: este alias concentra el cast en un solo lugar.
+type SlotArg = UISlotArg<UISlot>;
+const toSlotArg = (slot: string): SlotArg => slot as SlotArg;
 
 let cachedCarouselItems: { slot: string; component: NubeComponent }[] | null =
   null;
@@ -61,13 +67,28 @@ export async function renderAllSlots(
     return;
   }
 
-  const watchedSlots = slots.map((item) => item.slot as UISlot);
+  const watchedSlots = slots.map((item) => item.slot);
   const carouselSlots = slots
     .filter(({ slider_ids }) => slider_ids.length > 0)
     .map(({ slot, slider_ids }) => ({ slot, slider_ids }));
   const bannerSlots = slots
     .filter(({ banner_ids }) => banner_ids.length > 0)
     .map(({ slot, banner_ids }) => ({ slot, banner_ids }));
+
+  // Diseño para el skeleton: misma config que va a consumir el carousel real
+  // (items/gap desde settings.carousel), cacheada por store en
+  // DesignConfigService — renderCarouselPorSlot no repite el fetch. Si falla,
+  // el skeleton usa sus defaults y el flujo sigue (el fetch se reintenta ahí).
+  let designSettings: ISaveDesignPayloadVrein | null = null;
+  try {
+    designSettings = await getDesignConfig(storeId);
+  } catch (error) {
+    console.error("[BrainDW] Error obteniendo diseño para el skeleton:", error);
+  }
+
+  if (!isCurrent()) {
+    return;
+  }
 
   for (const { slot, slider_ids, banner_ids } of slots) {
     try {
@@ -79,6 +100,7 @@ export async function renderAllSlots(
               nube={nube}
               sectionId={slider_id}
               variant="carousel"
+              settings={designSettings ?? undefined}
             />
           </DebugSlotLabel>
         )),
@@ -88,13 +110,13 @@ export async function renderAllSlots(
               key={banner_id}
               nube={nube}
               sectionId={banner_id}
-              variant="carousel"
+              variant="banner"
             />
           </DebugSlotLabel>
         ))
       ];
 
-       nube.render(slot as UISlot, () => [
+       nube.render(toSlotArg(slot), () => [
          <Box
            key={`skeleton-${slot}`}
            style={{
@@ -102,7 +124,7 @@ export async function renderAllSlots(
              flexDirection: "column",
              gap: "20px"
            }}
-          children={skeletons as any}
+          children={skeletons}
         />
       ]);
     } catch (error) {
@@ -111,9 +133,6 @@ export async function renderAllSlots(
   }
 
   try {
-    if (isObjectEmpty(context) && storeId === "5971871") {
-      context = applyDebugHardcodes(context);
-    }
 
     // storeId/guid son constantes durante toda la sesión; la URL es lo único
     // que identifica la página renderizada. Sin ella, el caché de carruseles
@@ -174,7 +193,7 @@ export async function renderAllSlots(
     };
 
      const renderSlot = (slot: string, components: NubeComponent[]) => {
-       nube.render(slot as UISlot, () => [
+       nube.render(toSlotArg(slot), () => [
          <Box
            key={`container-${slot}`}
            style={{
@@ -182,7 +201,7 @@ export async function renderAllSlots(
              flexDirection: "column",
              gap: "20px"
            }}
-          children={components as any}
+          children={components}
         />
       ]);
     };
@@ -202,7 +221,7 @@ export async function renderAllSlots(
 
       for (const slotName of watchedSlots) {
         if (!slotsGroup[slotName]) {
-          nube.clearSlot(slotName);
+          nube.clearSlot(toSlotArg(slotName));
         }
       }
     };
@@ -251,7 +270,7 @@ export async function renderAllSlots(
     }
 
     for (const slot of watchedSlots) {
-      nube.clearSlot(slot);
+      nube.clearSlot(toSlotArg(slot));
     }
   }
 }

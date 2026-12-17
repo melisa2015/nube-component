@@ -115,8 +115,8 @@ class ContextBuilder {
           String(id)
         )
         : [];
-    let categoryId = allCategories[allCategories.length - 1] ?? '';
-    let subcategoryId = '';
+    const categoryId = allCategories[allCategories.length - 1] ?? '';
+    const subcategoryId = '';
 
     const lastSku = await this.storageService.getItem('lastSku');
 

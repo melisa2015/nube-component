@@ -42,7 +42,7 @@ export async function handleCartAdd(
     items: items,
     url: state.location.url,
     guid,
-    email: (state.customer as Customer)?.contact.email ?? '',
+    email: (state.customer as Customer)?.contact?.email ?? '',
   });
 
   // CART ADD - evento unitario del producto agregado
@@ -51,7 +51,7 @@ export async function handleCartAdd(
     cartId: state.cart.id,
     url: state.location.url,
     guid,
-    email: (state.customer as Customer)?.contact.email ?? '',
+    email: (state.customer as Customer)?.contact?.email ?? '',
     product: {
       productId,
       productName: item.name,
@@ -82,7 +82,7 @@ export async function handleCartAdd(
       price: item.price,
     },
     url: state.location.url,
-    email: (state.customer as Customer)?.contact.email ?? '',
+    email: (state.customer as Customer)?.contact?.email ?? '',
     guid
   });
 

@@ -49,7 +49,7 @@ function renderCarousel(
     return box({ style: { display: "none" } });
   }
 
-  let productos: ProductDetails[] = carousel.products;
+  const productos: ProductDetails[] = carousel.products;
 
   return (
     <DebugSlotLabel id={carousel.sectionid} key={`slider-${carousel.sectionid}`}>

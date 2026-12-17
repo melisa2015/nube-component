@@ -1,5 +1,5 @@
 export function isObjectEmpty(
-  obj: Record<string, any>
+  obj: Record<string, unknown>
 ): boolean {
 
   return Object.values(obj).every(value => {

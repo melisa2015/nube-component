@@ -23,6 +23,6 @@ export async function handleCartView(state: NubeSDKState, guid: string) {
     items,
     url: state.location.url,
     guid,
-    email: (state.customer as Customer)?.contact.email ?? '',
+    email: (state.customer as Customer)?.contact?.email ?? '',
   });
 }

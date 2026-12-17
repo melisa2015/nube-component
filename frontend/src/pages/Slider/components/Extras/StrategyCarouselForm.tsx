@@ -51,25 +51,39 @@ const StrategyCarouselForm: React.FC<StrategyCarouselFormProps> = ({
   globalHash,
 }) => {
   const [SliderSlots, setSliderSlots] = useState<SliderPosition[]>([]);
-  const [searchFound, setSearchFound] = useState<SliderPosition>({
-    slider_number: '',
-    slider_id: '',
-    slot: '',
-  });
-  const [searchNotFound, setSearchNotFound] = useState<SliderPosition>({
-    slider_number: '',
-    slider_id: '',
-    slot: '',
-  });
+  const [searchFoundSliders, setSearchFoundSliders] = useState<SliderPosition[]>([
+    { slider_number: '', slider_id: '', slot: '' },
+  ]);
+  const [searchNotFoundSliders, setSearchNotFoundSliders] = useState<SliderPosition[]>([
+    { slider_number: '', slider_id: '', slot: '' },
+  ]);
   const [enabled, setEnabled] = useState(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [successMessage, setSuccessMessage] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string>('');
 
+  const resolveSliderId = (value: string, options: { label: string; value: string }[]) => {
+    const option = options.find((o) => o.value === value);
+    return option ? option.label : '';
+  };
+
   useEffect(() => {
     if (strategyType === 'search') {
-      setSearchFound(config?.sliders?.[0] ?? { slider_number: '', slider_id: '', slot: '' });
-      setSearchNotFound(noSearchConfig?.sliders?.[0] ?? { slider_number: '', slider_id: '', slot: '' });
+      const found = config?.sliders ?? [{ slider_number: '', slider_id: '', slot: '' }];
+      const notFound = noSearchConfig?.sliders ?? [{ slider_number: '', slider_id: '', slot: '' }];
+
+      setSearchFoundSliders(
+        found.map((s) => ({
+          ...s,
+          slider_id: s.slider_number ? resolveSliderId(s.slider_number, idCarouselOptions.search) : '',
+        })),
+      );
+      setSearchNotFoundSliders(
+        notFound.map((s) => ({
+          ...s,
+          slider_id: s.slider_number ? resolveSliderId(s.slider_number, idCarouselOptions.nosearch) : '',
+        })),
+      );
       setEnabled(config?.enabled ?? false);
       return;
     }
@@ -122,6 +136,88 @@ const StrategyCarouselForm: React.FC<StrategyCarouselFormProps> = ({
     }
   };
 
+  const handleSearchAddCarousel = (row: 'found' | 'notFound') => {
+    const current = row === 'found' ? searchFoundSliders : searchNotFoundSliders;
+    const options =
+      row === 'notFound' ? idCarouselOptions.nosearch : idCarouselOptions.search;
+
+    const incompleteRow = current.some(
+      (slot) => !slot.slider_number || !slot.slot,
+    );
+
+    if (incompleteRow) {
+      setErrorMessage(
+        'Por favor completa la fila antes de agregar un nuevo carrusel.',
+      );
+      return;
+    }
+
+    const usedValues = current.map((slot) => slot.slider_number);
+    const availableValues = options
+      .map((opt) => opt.value)
+      .filter((v) => v !== '' && !usedValues.includes(v));
+
+    if (availableValues.length === 0) {
+      setErrorMessage('No hay más carruseles disponibles para agregar.');
+      return;
+    }
+
+    if (row === 'found') {
+      setSearchFoundSliders([
+        ...current,
+        { slider_number: '', slider_id: '', slot: '' },
+      ]);
+    } else {
+      setSearchNotFoundSliders([
+        ...current,
+        { slider_number: '', slider_id: '', slot: '' },
+      ]);
+    }
+    setErrorMessage('');
+  };
+
+  const handleSearchDeleteCarousel = (
+    row: 'found' | 'notFound',
+    indexToDelete: number,
+  ) => {
+    const current = row === 'found' ? searchFoundSliders : searchNotFoundSliders;
+    const updated = current.filter((_, index) => index !== indexToDelete);
+    if (row === 'found') {
+      setSearchFoundSliders(updated);
+    } else {
+      setSearchNotFoundSliders(updated);
+    }
+    if (updated.length === 0) {
+      setEnabled(false);
+    }
+  };
+
+  const handleSearchCarouselChange = (
+    row: 'found' | 'notFound',
+    index: number,
+    key: 'slider_number' | 'slot',
+    value: string,
+  ) => {
+    const current = row === 'found' ? searchFoundSliders : searchNotFoundSliders;
+    const options =
+      row === 'notFound' ? idCarouselOptions.nosearch : idCarouselOptions.search;
+    const updated = [...current];
+
+    if (key === 'slider_number') {
+      const selectedOption = options.find((option) => option.value === value);
+      updated[index].slider_number = value;
+      updated[index].slider_id = selectedOption?.label || '';
+    } else {
+      updated[index].slot = value;
+    }
+
+    if (row === 'found') {
+      setSearchFoundSliders(updated);
+    } else {
+      setSearchNotFoundSliders(updated);
+    }
+  };
+
   const handleCarouselChange = (
     index: number,
     key: 'slider_number' | 'slot',
@@ -155,30 +251,20 @@ const StrategyCarouselForm: React.FC<StrategyCarouselFormProps> = ({
     );
   };
 
-  const handleSearchRowChange = (
-    row: 'found' | 'notFound',
-    key: 'slider_number' | 'slot',
-    value: string,
-  ) => {
-    const current = row === 'found' ? searchFound : searchNotFound;
-    const updated = { ...current };
+  const getAvailableSearchCarousels = (row: 'found' | 'notFound', index: number) => {
+    const current = row === 'found' ? searchFoundSliders : searchNotFoundSliders;
+    const options =
+      row === 'notFound' ? idCarouselOptions.nosearch : idCarouselOptions.search;
 
-    if (key === 'slider_number') {
-      const selectedOption = idCarouselOptions.search.find(
-        (option) => option.value === value,
-      );
-
-      updated.slider_number = value;
-      updated.slider_id = selectedOption?.label || '';
-    } else {
-      updated.slot = value;
-    }
-
-    if (row === 'found') {
-      setSearchFound(updated);
-    } else {
-      setSearchNotFound(updated);
-    }
+    const selectedValues = current.map((slot) => slot.slider_number).filter(
+      (v) => v !== '',
+    );
+    return options.filter(
+      (option) =>
+        option.value === '' ||
+        !selectedValues.includes(option.value) ||
+        option.value === current[index].slider_number,
+    );
   };
 
   const handleSaveSearch = async () => {
@@ -187,9 +273,13 @@ const StrategyCarouselForm: React.FC<StrategyCarouselFormProps> = ({
       return;
     }
 
-    const rows = [searchFound, searchNotFound];
-    const allComplete = rows.every((row) => row.slider_number && row.slot);
-    const allEmpty = rows.every((row) => !row.slider_number && !row.slot);
+    const rows = [searchFoundSliders, searchNotFoundSliders];
+    const allComplete = rows.every((row) =>
+      row.every((r) => r.slider_number && r.slot),
+    );
+    const allEmpty = rows.every((row) =>
+      row.every((r) => !r.slider_number && !r.slot),
+    );
 
     if (!(enabled ? allComplete : allEmpty)) {
       setErrorMessage(
@@ -203,8 +293,8 @@ const StrategyCarouselForm: React.FC<StrategyCarouselFormProps> = ({
       setErrorMessage('');
       setSuccessMessage('');
 
-      await onSave(strategyType, globalHash, enabled, [searchFound]);
-      await onSave('no-search', globalHash, enabled, [searchNotFound]);
+      await onSave(strategyType, globalHash, enabled, searchFoundSliders);
+      await onSave('no-search', globalHash, enabled, searchNotFoundSliders);
 
       setSuccessMessage('¡Configuración guardada exitosamente!');
       setTimeout(() => setSuccessMessage(''), 3000);
@@ -299,90 +389,178 @@ const StrategyCarouselForm: React.FC<StrategyCarouselFormProps> = ({
                   <Box display="flex" flexDirection="column" gap="2" mt="2">
                     <Box>
                       <Text color="neutral-textLow">Búsqueda encontrada</Text>
-                      <Box display="flex" gap="2" mt="1">
-                        <Select
-                          id="search-found-carousel"
-                          name="search-found-carousel"
-                          value={searchFound.slider_number}
-                          onChange={(e) =>
-                            handleSearchRowChange(
-                              'found',
-                              'slider_number',
-                              e.target.value,
-                            )
-                          }
-                        >
-                          {idCarouselOptions[strategyType].map((option) => (
-                            <Select.Option
-                              key={option.value}
-                              label={option.label}
-                              value={option.value}
-                            />
+                      {searchFoundSliders.length === 0 ? (
+                        <Box mt="1">
+                          <Button
+                            onClick={() => handleSearchAddCarousel('found')}
+                            appearance="neutral"
+                            style={{
+                              marginTop: tokens.spacing[4].value,
+                              marginBottom: tokens.spacing[4].value,
+                            }}
+                          >
+                            Agregar carrusel
+                          </Button>
+                        </Box>
+                      ) : (
+                        <>
+                          <Box mt="1">
+                            <Button
+                              onClick={() => handleSearchAddCarousel('found')}
+                              appearance="neutral"
+                            >
+                              Agregar nuevo carrusel
+                            </Button>
+                          </Box>
+                          {searchFoundSliders.map((slotItem, index) => (
+                            <Box key={index} display="flex" gap="2" mt="2">
+                              <Select
+                                id={`search-found-carousel-${index}`}
+                                name={`search-found-carousel-${index}`}
+                                value={slotItem.slider_number}
+                                onChange={(e) =>
+                                  handleSearchCarouselChange(
+                                    'found',
+                                    index,
+                                    'slider_number',
+                                    e.target.value,
+                                  )
+                                }
+                              >
+                                {getAvailableSearchCarousels('found', index).map(
+                                  (option) => (
+                                    <Select.Option
+                                      key={option.value}
+                                      label={option.label}
+                                      value={option.value}
+                                    />
+                                  ),
+                                )}
+                              </Select>
+
+                              <Select
+                                id={`search-found-slot-${index}`}
+                                name={`search-found-slot-${index}`}
+                                value={slotItem.slot}
+                                onChange={(e) =>
+                                  handleSearchCarouselChange(
+                                    'found',
+                                    index,
+                                    'slot',
+                                    e.target.value,
+                                  )
+                                }
+                              >
+                                {slotCarouselOptions[strategyType].map(
+                                  (option) => (
+                                    <Select.Option
+                                      key={option.value}
+                                      label={option.label}
+                                      value={option.value}
+                                    />
+                                  ),
+                                )}
+                              </Select>
+                              <Icon
+                                source={<TrashIcon size="medium" />}
+                                color="danger-interactive"
+                                aria-label="Eliminar"
+                                onClick={() =>
+                                  handleSearchDeleteCarousel('found', index)
+                                }
+                              />
+                            </Box>
                           ))}
-                        </Select>
-                        <Select
-                          id="search-found-slot"
-                          name="search-found-slot"
-                          value={searchFound.slot}
-                          onChange={(e) =>
-                            handleSearchRowChange('found', 'slot', e.target.value)
-                          }
-                        >
-                          {slotCarouselOptions[strategyType].map((option) => (
-                            <Select.Option
-                              key={option.value}
-                              label={option.label}
-                              value={option.value}
-                            />
-                          ))}
-                        </Select>
-                      </Box>
+                        </>
+                      )}
                     </Box>
 
-                    <Box>
+                    <Box mt="3">
                       <Text color="neutral-textLow">Búsqueda no encontrada</Text>
-                      <Box display="flex" gap="2" mt="1">
-                        <Select
-                          id="search-notfound-carousel"
-                          name="search-notfound-carousel"
-                          value={searchNotFound.slider_number}
-                          onChange={(e) =>
-                            handleSearchRowChange(
-                              'notFound',
-                              'slider_number',
-                              e.target.value,
-                            )
-                          }
-                        >
-                          {idCarouselOptions[strategyType].map((option) => (
-                            <Select.Option
-                              key={option.value}
-                              label={option.label}
-                              value={option.value}
-                            />
+                      {searchNotFoundSliders.length === 0 ? (
+                        <Box mt="1">
+                          <Button
+                            onClick={() => handleSearchAddCarousel('notFound')}
+                            appearance="neutral"
+                            style={{
+                              marginTop: tokens.spacing[4].value,
+                              marginBottom: tokens.spacing[4].value,
+                            }}
+                          >
+                            Agregar carrusel
+                          </Button>
+                        </Box>
+                      ) : (
+                        <>
+                          <Box mt="1">
+                            <Button
+                              onClick={() => handleSearchAddCarousel('notFound')}
+                              appearance="neutral"
+                            >
+                              Agregar nuevo carrusel
+                            </Button>
+                          </Box>
+                          {searchNotFoundSliders.map((slotItem, index) => (
+                            <Box key={index} display="flex" gap="2" mt="2">
+                              <Select
+                                id={`search-notfound-carousel-${index}`}
+                                name={`search-notfound-carousel-${index}`}
+                                value={slotItem.slider_number}
+                                onChange={(e) =>
+                                  handleSearchCarouselChange(
+                                    'notFound',
+                                    index,
+                                    'slider_number',
+                                    e.target.value,
+                                  )
+                                }
+                              >
+                                {getAvailableSearchCarousels('notFound', index).map(
+                                  (option) => (
+                                    <Select.Option
+                                      key={option.value}
+                                      label={option.label}
+                                      value={option.value}
+                                    />
+                                  ),
+                                )}
+                              </Select>
+
+                              <Select
+                                id={`search-notfound-slot-${index}`}
+                                name={`search-notfound-slot-${index}`}
+                                value={slotItem.slot}
+                                onChange={(e) =>
+                                  handleSearchCarouselChange(
+                                    'notFound',
+                                    index,
+                                    'slot',
+                                    e.target.value,
+                                  )
+                                }
+                              >
+                                {slotCarouselOptions[strategyType].map(
+                                  (option) => (
+                                    <Select.Option
+                                      key={option.value}
+                                      label={option.label}
+                                      value={option.value}
+                                    />
+                                  ),
+                                )}
+                              </Select>
+                              <Icon
+                                source={<TrashIcon size="medium" />}
+                                color="danger-interactive"
+                                aria-label="Eliminar"
+                                onClick={() =>
+                                  handleSearchDeleteCarousel('notFound', index)
+                                }
+                              />
+                            </Box>
                           ))}
-                        </Select>
-                        <Select
-                          id="search-notfound-slot"
-                          name="search-notfound-slot"
-                          value={searchNotFound.slot}
-                          onChange={(e) =>
-                            handleSearchRowChange(
-                              'notFound',
-                              'slot',
-                              e.target.value,
-                            )
-                          }
-                        >
-                          {slotCarouselOptions[strategyType].map((option) => (
-                            <Select.Option
-                              key={option.value}
-                              label={option.label}
-                              value={option.value}
-                            />
-                          ))}
-                        </Select>
-                      </Box>
+                        </>
+                      )}
                     </Box>
                   </Box>
 

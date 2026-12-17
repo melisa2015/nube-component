@@ -10,13 +10,14 @@ const generateCarouselOptions = (prefix: string, ids: number[]) => [
 ];
 
 export const idCarouselOptions: Record<
-  StrategyType,
+  StrategyType | "nosearch",
   { label: string; value: string }[]
 > = {
   home: generateCarouselOptions('BDW-Home-Carrusel', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
   product: generateCarouselOptions('BDW-PDP-Carrusel', [1, 2, 3]),
   category: generateCarouselOptions('BDW-PLP-Carrusel', [1]),
   search: generateCarouselOptions('BDW-SR-Carrusel', [1, 2]),
+  nosearch: generateCarouselOptions('BDW-SNR-Carrusel', [1, 2]),
 };
 
 // Opciones del segundo select (ubicación del carrusel)

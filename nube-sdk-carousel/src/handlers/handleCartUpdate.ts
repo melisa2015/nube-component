@@ -5,7 +5,7 @@ import { AsyncStorageService } from "../services";
 import { cartUpdatedPersistence, CartItems } from "../apis/PersistenceServiceV2";
 import { cartChangeMetrics, pageViewMetrics } from "../apis/MetricsServiceV2";
 
-export async function handleCartUpdate (state: NubeSDKState, storageService: AsyncStorageService, guid: string) {
+export async function handleCartUpdate (state: NubeSDKState, _storageService: AsyncStorageService, guid: string) {
 
   if (!state?.cart) return;
 
@@ -27,7 +27,7 @@ export async function handleCartUpdate (state: NubeSDKState, storageService: Asy
     items,
     url: state.location.url,
     guid,
-    email: (state.customer as Customer)?.contact.email ?? '',
+    email: (state.customer as Customer)?.contact?.email ?? '',
   });
 
   await cartChangeMetrics({
@@ -36,7 +36,7 @@ export async function handleCartUpdate (state: NubeSDKState, storageService: Asy
     items,
     url: state.location.url,
     guid,
-    email: (state.customer as Customer)?.contact.email ?? '',
+    email: (state.customer as Customer)?.contact?.email ?? '',
   });
   
   // Métrica: pageview_cart_state
@@ -44,7 +44,7 @@ export async function handleCartUpdate (state: NubeSDKState, storageService: Asy
     store_id: state.store.id,
     url: state.location.url,
     guid,
-    email: (state.customer as Customer)?.contact.email ?? '',
+    email: (state.customer as Customer)?.contact?.email ?? '',
   });
 
 }

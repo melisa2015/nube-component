@@ -1,13 +1,10 @@
 import type { NubeSDK } from "@tiendanube/nube-sdk-types";
-import { getApiBaseUrl } from "../config/api";
 import { fetchWithTimeout } from "../utils/fetchWithTimeout";
 import { generateGuid, generateSessionId } from "../utils/guid";
 import {
   IBrainDWCarouselItem,
   IBrainDWTrackingData,
-  CarouselTrackingEvent,
-  ISliderProduct,
-  ISliderProductsResponse
+  CarouselTrackingEvent
 } from '../types';
 
 // Host externo de BrainDW. NO es el backend Vrein (ver config/api.ts para ese):

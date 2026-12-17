@@ -19,7 +19,7 @@ export interface ISliderProduct {
   handle: string;
   description?: string;
   published?: boolean;
-  categories?: any[];
+  categories?: unknown[];
 }
 
 export interface ISliderProductsResponse {

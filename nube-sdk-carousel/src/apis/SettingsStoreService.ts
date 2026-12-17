@@ -108,10 +108,12 @@ export async function fetchPublicSliderSettings(
 export async function fetchPublicDiseñoConfig(
   storeid: string
 ): Promise<ISaveDesignPayloadVrein> {
-  const designData = await fetchPublicConfigSection<{
-    design: ISaveDesignPayloadVrein;
-  }>(storeid, "design");
-  return designData.design;
+  const designData = await fetchPublicConfigSection<ISaveDesignPayloadVrein>(
+    storeid,
+    "design"
+  );
+  console.log("SETTINGS DISENO: ", designData);
+  return designData;
 }
 
 export async function fetchPublicBannerSettings(

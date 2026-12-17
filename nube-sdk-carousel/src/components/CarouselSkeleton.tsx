@@ -1,9 +1,9 @@
-import { Box, Column, Fragment, SideScroll } from "@tiendanube/nube-sdk-jsx";
+import { Box, Column, Fragment } from "@tiendanube/nube-sdk-jsx";
 import { styled, theme } from "@tiendanube/nube-sdk-ui";
-import { themeCustom } from "./theme";
 import { shimmerCss } from "../utils/shimmer";
 import { resolveGap, calcCardWidth } from "../utils/carouselHelpers";
-import type { NubeSDK } from "@tiendanube/nube-sdk-types";
+import type { NubeSDK, SizeUnit } from "@tiendanube/nube-sdk-types";
+import type { ISaveDesignPayloadVrein } from "../types";
 
 interface Props {
   key: string;
@@ -13,55 +13,54 @@ interface Props {
   showTitle?: boolean;
   items?: { desktop: number; mobile: number };
   gap?: { value: number; unit: "px" | "em" | "rem" };
+  settings?: ISaveDesignPayloadVrein;
 }
 
+// Mismo Container que en components/Carousel.tsx: sin paddings propios,
+// la separación título/carrusel la da el `gap` del contenedor. El max-width
+// espeja el step del banner (widthstate - 48): 100% del slot menos 48px de
+// holgura lateral, centrado con margin: 0 auto.
 const Container = styled(Box)`
-  border: 1px solid ${theme.border.color};
-  id: ContainerSkeleton;
-  max-width: 100%;
+  max-width: calc(100% - 48px);
   margin: 0 auto;
   position: relative;
-  padding: 0 ${themeCustom.spacing.gutterContainer};
-  padding-top: ${themeCustom.spacing.s4};
-  padding-bottom: ${themeCustom.spacing.s4};
-  @media (min-width: 576px) {
-    max-width: 540px;
-  }
-  @media (min-width: 768px) {
-    max-width: 720px;
-  }
-  @media (min-width: 992px) {
-    max-width: 960px;
-  }
-  @media (min-width: 1200px) {
-    max-width: 1140px;
-  }
-  @media (min-width: 1400px) {
-    max-width: 1300px;
-  }
+  gap: 32px;
+  align-items: flex-start;
 `;
 
 const TitleBar = styled(Box)`
-  width: 220px;
+  width: 100%;
   max-width: 50%;
   height: 22px;
-  border-radius: ${themeCustom.radius.small};
-  margin-bottom: ${themeCustom.spacing.base};
+  border-radius: ${theme.border.radius};
   ${shimmerCss}
 `;
 
-const SideScrollCustom = styled(SideScroll)`
+// Fila del skeleton: Box hijo directo del Container, mismo canal que el
+// TitleBar (su width: 100% sí resuelve contra el Container). No se usa
+// SideScroll: un placeholder no necesita flechas ni scroll, y el track
+// interno del host dejaba el % de las SkeletonCard sin ancho definido
+// contra el cual resolverse (las cards skeleton no tienen ancho intrínseco
+// que termine la cadena, a diferencia de las cards reales con imagen/texto).
+const SkeletonRow = styled(Box)`
   width: 100%;
-  display: flex !important;
-  flex-wrap: nowrap !important;
-  overflow-x: auto !important;
+  display: flex;
+  flex-wrap: nowrap;
+  overflow: hidden;
 `;
 
-const SkeletonCard = styled(Column)`
+// Mismos tokens de borde/fondo que LinkCard en components/Card.tsx. Es Box
+// (no Column) con el flex-col por CSS: así el style.width calc() se aplica
+// por el mismo canal que el resto de los Box del skeleton.
+const SkeletonCard = styled(Box)`
+  display: flex;
+  flex-direction: column;
+  position: relative;
   flex: 0 0 auto;
-  border-radius: ${theme.border.radius};
+  background: ${theme.color.main.background};
+  border: 1px solid ${theme.box.border.color};
+  border-radius: ${theme.box.border.radius};
   overflow: hidden;
-  border: 1px solid ${theme.border.color};
 `;
 
 const SkeletonImage = styled(Box)`
@@ -70,12 +69,14 @@ const SkeletonImage = styled(Box)`
   ${shimmerCss}
 `;
 
+// Paddings/gap literales, equivalentes a los de InfoCard en Card.tsx
+// (16px arriba, 8px abajo) más el inset lateral del placeholder (8px).
 const SkeletonInfo = styled(Column)`
-  padding-top: ${themeCustom.spacing.base};
-  padding-bottom: ${themeCustom.spacing.s2};
-  padding-left: ${themeCustom.spacing.s2};
-  padding-right: ${themeCustom.spacing.s2};
-  gap: ${themeCustom.spacing.s2};
+  padding-top: 16px;
+  padding-bottom: 8px;
+  padding-left: 8px;
+  padding-right: 8px;
+  gap: 8px;
 `;
 
 const SkeletonLine = styled(Box)`
@@ -87,7 +88,6 @@ const SkeletonLine = styled(Box)`
 // Mismas dimensiones que BannerContainer en components/Banner.tsx (sin
 // max-width propio: el banner real ocupa el 100% del slot).
 const BannerSkeletonBox = styled(Box)`
-  id: BannerSkeletonBox;
   position: relative;
   width: 100%;
   min-width: 100%;
@@ -111,25 +111,48 @@ export function CarouselSkeleton({
   sectionId,
   variant = "carousel",
   showTitle = true,
-  items = { desktop: 4, mobile: 2 },
-  gap = { value: 12, unit: "px" }
+  items,
+  gap,
+  settings
 }: Props) {
   if (variant === "banner") {
     return <BannerSkeletonBox id={`skeleton-${sectionId}`} />;
   }
   const state = nube.getState();
   const widthstate = state.device.screen.innerWidth;
-  const count = widthstate > 767 ? items.desktop : items.mobile;
+  const isDesktop = widthstate > 767;
+  const settingsCarousel = settings?.settings?.carousel;
 
-  const { value: gapvalue, unit: gapunit } = resolveGap(gap);
+  // Misma derivación de items/gap que en components/Carousel.tsx: items
+  // desde settings.carousel.items (fallback 5/2) y gap desde gap.desktop.
+  // Precedencia: props explícitas items/gap > settings > defaults (4/2, 12px).
+  const settingsItems = settingsCarousel
+    ? Math.max(
+        1,
+        Number(isDesktop ? settingsCarousel.items.desktop : settingsCarousel.items.mobile) ||
+          (isDesktop ? 5 : 2)
+      )
+    : undefined;
+  const count = items
+    ? Math.max(1, Number(isDesktop ? items.desktop : items.mobile) || (isDesktop ? 4 : 2))
+    : settingsItems ?? (isDesktop ? 4 : 2);
+
+  const gapSource = gap ?? settingsCarousel?.gap?.desktop ?? { value: 12, unit: "px" };
+  const { value: gapvalue, unit: gapunit } = resolveGap(gapSource);
   const cardWidth = calcCardWidth(count, gapvalue, gapunit);
   const placeholders = Array.from({ length: count });
+
+  // Misma sanitización de unidad que en components/Carousel.tsx.
+  const ALLOWED_UNITS: readonly SizeUnit[] = ["em", "rem", "px", "%"];
+  const safeUnit: SizeUnit = ALLOWED_UNITS.includes(gapunit as SizeUnit)
+    ? (gapunit as SizeUnit)
+    : "px";
 
   return (
     <Container direction="col" id={`skeleton-${sectionId}`} key={`skeleton-${key}`} width="100%">
       {showTitle ? <TitleBar /> : <Fragment />}
 
-      <SideScrollCustom hideScrollbar gap={`${gap.value}${gap.unit}`}>
+      <SkeletonRow direction="row" width="100%" gap={`${gapvalue}${safeUnit}`}>
         {placeholders.map((_, index) => (
           <SkeletonCard
             key={`skeleton-card-${index}`}
@@ -143,7 +166,7 @@ export function CarouselSkeleton({
             </SkeletonInfo>
           </SkeletonCard>
         ))}
-      </SideScrollCustom>
+      </SkeletonRow>
     </Container>
   );
 }

@@ -174,7 +174,6 @@ src/
 │   └── TrackingService.ts     # Config de carruseles por estrategia
 ├── components/          # Componentes de UI funcionales (sin hooks)
 │   ├── Banner.tsx           # Banner con imagen de fondo y SmartCountdown opcional
-│   ├── BannerSkeleton.tsx   # Placeholder de carga para banner
 │   ├── Card.tsx             # Tarjeta de producto (LinkCard, ImageCard, InfoCard)
 │   ├── Carousel.tsx         # Carrusel de productos con SideScroll y tags
 │   ├── CarouselSkeleton.tsx # Placeholder de carga para carrusel y banner
@@ -190,7 +189,7 @@ src/
 │   └── icons.tsx          → SVG de icono envío gratis
 ├── debug/               # Modo debug y overrides QA (solo desarrollo)
 │   ├── applyDebugHardcodes.ts     # Mapeo de IDs reales → IDs de QA
-│   ├── debugMode.ts               # Resolución de ?vrein_debug, ?vrein_mock, ?vrein_override
+│   ├── debugMode.ts               # Resolución de ?vrein_dev, ?vrein_mock, ?vrein_override
 │   ├── debugOverrides.ts          # IDs de tienda y carrusel de QA, estado de overrides
 │   └── DebugSlotLabel.tsx         # Badge visual con sectionId (solo debug)
 ├── functions/           # Utilidades de funcionalidad

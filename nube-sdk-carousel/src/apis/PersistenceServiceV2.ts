@@ -3,16 +3,16 @@ import type { CartItems } from "../types";
 
 export type { CartItems } from "../types";
 
-export interface CategoryViewedPayload {
+export type CategoryViewedPayload = {
   store_id: number;
   categoryId: number;
   categoryName: string;
   url: string;
   email?: string;
   guid?: string;
-}
+};
 
-export interface ProductViewedPayload {
+export type ProductViewedPayload = {
   store_id: number;
   productId: string;
   productName: string | undefined;
@@ -25,18 +25,18 @@ export interface ProductViewedPayload {
   url: string;
   email?: string;
   guid?: string;
-}
+};
 
-export interface CartInitPayload {
+export type CartInitPayload = {
   store_id: number;
   cartId?: string;
   items?: CartItems[];
   url: string;
   email?: string;
   guid?: string;
-}
+};
 
-export interface CartAddPayload {
+export type CartAddPayload = {
   store_id: number;
   cartId?: string;
   product: {
@@ -48,44 +48,44 @@ export interface CartAddPayload {
   url: string;
   email?: string;
   guid?: string;
-}
+};
 
-export interface CartUpdatedPayload extends CartInitPayload {}
+export type CartUpdatedPayload = CartInitPayload;
 
-export interface CartRemovePayload {
+export type CartRemovePayload = {
   store_id: number;
   cartId?: string;
   productId: string;
   url: string;
   email?: string;
   guid?: string;
-}
+};
 
-export interface SearchEmptyPayload {
+export type SearchEmptyPayload = {
   store_id: number;
   query: string;
   url: string;
   email?: string;
   guid?: string;
-}
+};
 
-export interface SearchResultsPayload {
+export type SearchResultsPayload = {
   store_id: number;
   query: string;
   url: string;
   email?: string;
   guid?: string;
   results: number;
-}
+};
 
-export interface CartViewPayload {
+export type CartViewPayload = {
   store_id: number;
   cartId?: string;
   items: CartItems[];
   url: string;
   email?: string;
   guid?: string;
-}
+};
 
 /**
  * Internal helper to map specific payloads to the generic persistence event shape.
@@ -113,7 +113,7 @@ function buildPersistencePayload(
         ...base,
         productId: payload.productId,
         productName: payload.productName,
-        price: payload.price != null ? parseFloat(payload.price) : null,
+        price: payload.price != null ? parseFloat(payload.price as string) : null,
         brand: payload.brand,
         category: payload.categoryName, // use categoryName as category
         imageUrl: payload.imageUrl,
@@ -124,7 +124,7 @@ function buildPersistencePayload(
         ...base,
         cartId: payload.cartId,
         items:
-          payload.items?.map((item: CartItems) => ({
+          (payload.items as CartItems[] | undefined)?.map((item) => ({
             productId: item.ProductCode, // or ProductSku? We'll use ProductCode as product id
             productName: item.ProductTitle,
             quantity: item.ProductQuantity,
@@ -136,10 +136,10 @@ function buildPersistencePayload(
         ...base,
         cartId: payload.cartId,
         product: {
-          productId: payload.product.productId,
-          productName: payload.product.productName,
-          quantity: payload.product.quantity,
-          price: payload.product.price,
+          productId: (payload.product as CartAddPayload["product"]).productId,
+          productName: (payload.product as CartAddPayload["product"]).productName,
+          quantity: (payload.product as CartAddPayload["product"]).quantity,
+          price: (payload.product as CartAddPayload["product"]).price,
         },
       };
     case "cart_remove":
@@ -154,7 +154,7 @@ function buildPersistencePayload(
         ...base,
         cartId: payload.cartId,
         items:
-          payload.items?.map((item: CartItems) => ({
+          (payload.items as CartItems[] | undefined)?.map((item) => ({
             productId: item.ProductCode,
             productName: item.ProductTitle,
             quantity: item.ProductQuantity,
@@ -264,13 +264,13 @@ export async function cartViewPersistence(payload: CartViewPayload) {
   return sendPersistenceEvent("cart_view", payload);
 }
 
-export interface CartClosedPayload {
+export type CartClosedPayload = {
   store_id: number;
   cartId?: string;
   url: string;
   email?: string;
   guid?: string;
-}
+};
 
 export async function trackCartClosed(payload: CartClosedPayload) {
   return sendPersistenceEvent("cart_closed", payload);

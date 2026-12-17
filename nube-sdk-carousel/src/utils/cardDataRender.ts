@@ -43,7 +43,7 @@ export function cardDataRender(
       ? Math.round(((referenceValue - finalValue) / referenceValue) * 100)
       : undefined;
 
-  let url = initialState?.location?.url;
+  const url = initialState?.location?.url;
 
   return {
     image,

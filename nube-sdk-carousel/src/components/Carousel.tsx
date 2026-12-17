@@ -3,7 +3,8 @@ import { styled, theme } from "@tiendanube/nube-sdk-ui";
 import type {
   ProductDetails,
   NubeSDK,
-  NubeSDKState
+  NubeSDKState,
+  SizeUnit
 } from "@tiendanube/nube-sdk-types";
 import { ISaveDesignPayloadVrein } from "../types";
 import { getCardTags } from "../utils/tags";
@@ -22,33 +23,13 @@ interface Props {
 }
 
 const Container = styled(Box)`
+  max-width: calc(100% - 48px);
   margin: 0 auto;
   position: relative;
-  gap: 32px;
+  gap: 32px; 
   align-items: flex-start;
-
-  @media(min-width: 576px) {
-      max-width:540px
-  }
-  @media(min-width: 768px) {
-      max-width:720px;
-  }
 `;
 
-/**
- * El carrusel del modal no puede heredar el clamp de ancho del de página: el
- * <dialog> ya tiene su propio ancho (92% de la pantalla, hasta 1000px, con
- * padding -- ver renderSlotTypeModal) y el clamp de 540/720px lo dejaba más
- * angosto que el modal, descentrado.
- *
- * El CSS de la variante se concatena después del de `Container`, así que gana
- * en empate de especificidad y pisa los dos max-width de los media queries.
- *
- * Solo se pisan sizing y positioning. El gap del Container base (32px) se
- * deja como está: §14.9 de docs/NUBESDK_GUIDELINES.md prohíbe espacings
- * literales y el theme del SDK no expone ninguno, así que un valor propio acá
- * sería una excepción sin registro.
- */
 const ContainerModal = styled(Container)`
   max-width: 100%;
 `;
@@ -56,37 +37,39 @@ const ContainerModal = styled(Container)`
 const Title = styled(Text)`
   font-family: ${theme.heading.font};
   font-weight: ${theme.heading.fontWeight};
-  text-transform: ${theme.heading.textTransform};
+  
   letter-spacing: ${theme.heading.letterSpacing};
   color: ${theme.color.text.high};
 `;
 
 const SideScrollCustom = styled(SideScroll)`
   width: 100%;
-  display: flex !important;
-  flex-wrap: nowrap !important;
-  overflow-x: auto !important;
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
 
   .nube-side-scroll-nav[aria-label="Scroll right"] {
-    position: absolute;
+
     right: -35px;
+    background: ${theme.color.main.background};
+    color: ${theme.color.main.foreground};
+    border: 1px solid ${theme.border.color};
+    border-radius: ${theme.border.radius};
   }
   .nube-side-scroll-nav[aria-label="Scroll left"] {
-    position: absolute;
+  
     left: -35px;
+    background: ${theme.color.main.background};
+    color: ${theme.color.main.foreground};
+    border: 1px solid ${theme.border.color};
+    border-radius: ${theme.border.radius};
   }
 
   .nube-side-scroll-content.nube-side-scroll-content-no-scrollbar {
-    justify-content: left;
+    justify-content: flex-start;
   }
 `;
 
-/**
- * Las flechas del SideScroll se posicionan con `absolute` respecto al
- * Container. En el carrusel de página quedan colgando fuera a propósito
- * (-35px); dentro del <dialog> se salen del modal, así que van pegadas al
- * borde de la caja.
- */
 const SideScrollModal = styled(SideScrollCustom)`
   .nube-side-scroll-nav[aria-label="Scroll right"] {
     right: 0;
@@ -106,6 +89,7 @@ export function Carousel({
   locale = "es",
   variant = "default"
 }: Props) {
+  console.log("PRODUCTOS: ", products);
   const initialState: Readonly<NubeSDKState> = nube.getState();
 
   const cards = products
@@ -115,9 +99,11 @@ export function Carousel({
       data: cardDataRender(product, locale, initialState)
     }));
 
+  console.log("CARDS:", cards.length, cards[0]?.product);
+  console.log("SETTINGS:", JSON.stringify(settings?.settings));
+
   const { carousel, tags, card } = settings.settings;
 
-  // Obtener cucardas
   const {
     freeShippingTag,
     discountTag,
@@ -127,10 +113,8 @@ export function Carousel({
     discountIsInfoPosition
   } = getCardTags(tags);
 
-  // Obtener gap de items
   const { value: gapvalue, unit: gapunit } = resolveGap(carousel.gap.desktop);
 
-  // Obtener ancho de pantalla
   const widthstate = initialState.device.screen.innerWidth;
   const items = Math.max(
     1,
@@ -140,24 +124,22 @@ export function Carousel({
 
   const cardWidth = calcCardWidth(items, gapvalue, gapunit);
 
-  // Cuántas cards entran por fila y su ancho siguen viniendo del diseño de la
-  // tienda en las dos variantes: lo único que distingue al modal es el marco
-  // (clamp, gap, flechas), que es el que no puede ser el de una página.
   const isModal = variant === "modal";
   const Wrapper = isModal ? ContainerModal : Container;
   const SideScrollWrapper = isModal ? SideScrollModal : SideScrollCustom;
 
+  const ALLOWED_UNITS: readonly SizeUnit[] = ["em", "rem", "px", "%"];
+  const safeUnit: SizeUnit = ALLOWED_UNITS.includes(gapunit as SizeUnit)
+    ? (gapunit as SizeUnit)
+    : "px";
+
+  console.log("CARDS/WIDTH/ITEMS:", cards.length, cardWidth, items);
+
   return (
     <Wrapper direction="col" id={`${sectionId}`}>
-      {title ? (
-        <Title heading={5}>
-          {title}
-        </Title>
-      ) : (
-        <Fragment />
-      )}
+      {title ? <Title heading={5}>{title}</Title> : <Fragment />}
 
-      <SideScrollWrapper hideScrollbar gap={`${gapvalue}${gapunit}`}>
+      <SideScrollWrapper hideScrollbar gap={`${gapvalue}${safeUnit}`} width="100%">
         {cards.map(({ product: p, data }) => (
           <CardItem
             key={p.id}

@@ -33,25 +33,40 @@ interface ProductCardProps {
 
 const ImageContainer = styled(Box)`
   position: relative;
+  background: ${theme.color.main.background};
 `;
 
 const ImageCard = styled(Image)`
   object-fit: cover;
+  border-radius: ${theme.box.border.radius};
 `;
 
 const InfoCard = styled(Column)`
   display: flex;
   flex-direction: column;
   position: relative;
+  color: ${theme.color.main.foreground};
+  gap: 16px;
+  padding-top: 16px;
+  padding-bottom: 8px;
+  
 `;
 
 export const LinkCard = styled(Link)`
   position: relative;
   flex: 0 0 auto;
   background: ${theme.color.main.background};
-  --border-radius: ${theme.border.radius};
+  color: ${theme.color.main.foreground};
+  border: 1px solid ${theme.box.border.color};
+  border-radius: ${theme.box.border.radius};
   overflow: hidden;
   text-decoration: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+
+  &:hover {
+    border-color: ${theme.color.accent};
+    box-shadow: 0 4px 12px ${theme.color.accent.opacity(10)};
+  }
 `;
 
 const Name = styled(Text)`
@@ -59,8 +74,7 @@ const Name = styled(Text)`
   font-size: ${theme.typography.base.fontSize};
   line-height: ${theme.typography.base.lineHeight};
   color: ${theme.color.text.high};
-  margin-top: 0px !important;
-  text-transform: uppercase;
+  margin-top: 0;
   text-overflow: ellipsis;
   overflow: hidden;
   -webkit-line-clamp: 2;
@@ -69,12 +83,16 @@ const Name = styled(Text)`
 `;
 
 const PriceNormal = styled(Text)`
-  margin: 0 !important;
-  font-size: ${theme.typography.base.fontSize};
+  margin: 0;
+  font-family: ${theme.typography.body.font};
+  font-weight: 700;
   line-height: ${theme.typography.base.lineHeight};
+  color: ${theme.color.text.high};
 `;
 
 const PriceDisc = styled(Text)`
+  margin: 0;
+  font-family: ${theme.typography.body.font};
   color: ${theme.color.text.low};
   text-decoration: line-through;
   font-size: ${theme.typography.sm.fontSize};
@@ -82,7 +100,11 @@ const PriceDisc = styled(Text)`
 `;
 
 const Porcentage = styled(Text)`
+  font-family: ${theme.typography.body.font};
   color: ${theme.color.accent};
+  background: ${theme.color.accent.opacity(10)};
+  border-radius: ${theme.border.radius};
+  padding: 2px 6px;
   font-size: ${theme.typography.md.fontSize};
   line-height: ${theme.typography.md.lineHeight};
 `;
@@ -101,7 +123,6 @@ export function CardItem({
   discountIsInfoPosition,
   cardOrder
 }: ProductCardProps) {
-
   const showFreeShippingTag = product.free_shipping && freeShippingTag;
 
   const orderMap = cardOrder.reduce(
@@ -116,11 +137,10 @@ export function CardItem({
     <LinkCard
       id={`container-card-${product.id}`}
       key={`card-${key}`}
-      href={`${data.url}?productId=${product.id}&shelfId=${sectionId}&type=bdw`}
+      href={`${data.url.split("?")[0]}productos/${product.handle.es}?productId=${product.id}&shelfId=${sectionId}&type=bdw`}
       variant="transparent"
       style={{
-        width,
-        border: `1px solid ${theme.border.color}`
+        width
       }}
     >
       <ImageContainer>
@@ -131,15 +151,17 @@ export function CardItem({
           height="auto"
         />
         {discountDisplay === "tag" &&
-          !discountIsInfoPosition &&
-          data.formattedPercentOff &&
-          discountTag ? (
+        !discountIsInfoPosition &&
+        data.formattedPercentOff &&
+        discountTag ? (
           <ProductTag
             text={data.formattedPercentOff}
             tag={discountTag}
             position={discountPosition}
           />
-        ) : <></>}
+        ) : (
+          <></>
+        )}
 
         {showFreeShippingTag ? (
           <ProductTag
@@ -148,24 +170,28 @@ export function CardItem({
             position={shippingPosition}
             icon={<FreeShippingIcon color={freeShippingTag?.text} />}
           />
-        ) : <></>}
+        ) : (
+          <></>
+        )}
       </ImageContainer>
+
       <InfoCard>
-        <Name>
-          {data.name}
-        </Name>
+        <Name>{data.name}</Name>
+
         {data.formattedPromo ? (
           <Row style={{ order: orderMap.pricedisc }}>
             <PriceDisc>{data.formattedPromo}</PriceDisc>
           </Row>
-        ) : <></>}
+        ) : (
+          <></>
+        )}
 
         {discountDisplay === "infocard" &&
-          data.formattedPercentOff &&
-          discountTag ? (
+        data.formattedPercentOff &&
+        discountTag ? (
           <Porcentage
-            background={discountTag.background}
-            color={discountTag.text}
+            background={discountTag.background ?? theme.color.accent.opacity(10)}
+            color={discountTag.text ?? theme.color.accent.toValue()}
             style={{
               order: orderMap.porcentage,
               width: "max-content"
@@ -173,22 +199,26 @@ export function CardItem({
           >
             {data.formattedPercentOff}
           </Porcentage>
-        ) : <></>}
+        ) : (
+          <></>
+        )}
 
         <PriceNormal style={{ order: orderMap.price }}>
           {data.formattedPrice}
         </PriceNormal>
 
         {discountDisplay === "tag" &&
-          discountIsInfoPosition &&
-          data.formattedPercentOff &&
-          discountTag ? (
+        discountIsInfoPosition &&
+        data.formattedPercentOff &&
+        discountTag ? (
           <ProductTag
             text={data.formattedPercentOff}
             tag={discountTag}
             position={discountPosition}
           />
-        ) : <></>}
+        ) : (
+          <></>
+        )}
       </InfoCard>
     </LinkCard>
   );

@@ -1,7 +1,8 @@
 import type {
   NubeSDK,
   NubeSDKState,
-  UISlot
+  UISlot,
+  UISlotArg
 } from "@tiendanube/nube-sdk-types";
 import AsyncStorageService from "../services/AsyncStorageService";
 import ContextBuilder from "../services/ContextBuilder";
@@ -16,6 +17,11 @@ import { updateNavigationState } from "../services/NavigationService";
 import { sendApisVrein } from "../services/ApisVreinService";
 import { renderAllSlots } from "../render/renderAllSlots";
 import { renderSlotTypeModal } from "../render/renderSlotTypeModal";
+
+// Mismo criterio que en render/renderAllSlots.tsx: clearSlot valida literales
+// en el call site y un UISlot amplio no es asignable desde nombres runtime.
+type SlotArg = UISlotArg<UISlot>;
+const toSlotArg = (slot: string): SlotArg => slot as SlotArg;
 
 export async function handleLocationUpdate(
   nube: NubeSDK,
@@ -39,16 +45,16 @@ export async function handleLocationUpdate(
    // limpiar siempre
    const slots = state.ui.slots;
    for (const slotName of Object.keys(slots)) {
-     nube.clearSlot(slotName as UISlot);
+     nube.clearSlot(toSlotArg(slotName));
    }
 
    sentImpressions.clear();
    clearRenderedSlots();
 
   try {
-    let { strategyType, context } = await contextBuilder.buildContext(state);
+    const { strategyType, context } = await contextBuilder.buildContext(state);
 
-    await renderSlotTypeModal(nube, storeId, strategyType, context, guid, storageService);
+    //await renderSlotTypeModal(nube, storeId, strategyType, context, guid, storageService);
 
     await renderAllSlots(nube, storeId, strategyType, context, guid);
 

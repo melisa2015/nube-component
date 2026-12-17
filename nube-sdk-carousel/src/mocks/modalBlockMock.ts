@@ -10,8 +10,8 @@ import type { IModalBlockResponse } from "../apis/TrackingModalService";
  * era incondicional y ahora lo toma `isMockEnabled()`, resuelto desde
  * `?vrein_mock` en `debug/debugOverrides.ts`.
  *
- *   ?vrein_debug=1                  -> fixture (default, comportamiento previo)
- *   ?vrein_debug=1&vrein_mock=0     -> API real
+ *   ?vrein_dev=1                    -> fixture (default, comportamiento previo)
+ *   ?vrein_dev=1&vrein_mock=0       -> API real
  *   debug inactivo                  -> API real (el plugin no corre)
  *
  * Block1 apunta al section_id del slider y Block2 al banner. El banner se

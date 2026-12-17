@@ -4,11 +4,10 @@ import { updateNavigationState } from "../services/NavigationService";
 
 export async function handleVariantSelect(
   state: NubeSDKState,
-  storageService: AsyncStorageService,
-  guid: string
+  storageService: AsyncStorageService
 ) {
   const payload = state.eventPayload;
-  const sku = (payload as any)?.id;
+  const sku = payload?.id;
 
   if (sku) {
     await storageService.updateLastSku(String(sku));

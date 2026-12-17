@@ -26,7 +26,7 @@ const DebugBadge = styled(Text)`
  * width heredado cuando se agrega un wrapper con position/hover anidado.
  * Usar únicamente en rutas de código ya gateadas por resolveDebugMode.
  */
-export function DebugSlotLabel({ id, key, children }: Props) {
+export function DebugSlotLabel({ id, children }: Props) {
   return (
     <Fragment>
       <DebugBadge>{id}</DebugBadge>

@@ -34,11 +34,11 @@ export async function sendApisVrein(params: sendApisVreinParams) {
         store_id: state.store.id,
         url: state.location.url,
         guid,
-        email: (state.customer as Customer)?.contact.email ?? '',
+        email: (state.customer as Customer)?.contact?.email ?? '',
     };
 
     switch (strategyType) {
-        case 'category':
+        case 'category': {
             const category = state.location.page?.data as Category;
 
             // Persistencia: category_view
@@ -55,8 +55,9 @@ export async function sendApisVrein(params: sendApisVreinParams) {
                 categoryCode: (state.location.page.data as Category).id.toString()
             });
             break;
+        }
 
-        case 'product':
+        case 'product': {
             const queries = (state.location as AppLocation).queries;
             let productId, shelfId, type;
             if (Object.keys(queries).length > 0) {
@@ -139,8 +140,9 @@ export async function sendApisVrein(params: sendApisVreinParams) {
                 });
             }
             break;
+        }
 
-        case 'search':
+        case 'search': {
             const search = (state.location.queries as Search).q;
             const page = state.location.page as SearchPage;
             const data = page?.data as WithProductList;
@@ -165,5 +167,6 @@ export async function sendApisVrein(params: sendApisVreinParams) {
                 });
             }
             break;
+        }
     }
 }

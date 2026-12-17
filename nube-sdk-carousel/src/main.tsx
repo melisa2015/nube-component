@@ -69,7 +69,7 @@ export async function App(nube: NubeSDK) {
     const storeId = initialState.store.id.toString();
 
     // El plugin (carruseles, banners, skeletons) solo opera para usuarios con
-    // el modo debug activo (?vrein_debug=1). En producción no se registra
+    // el modo debug activo (?vrein_dev=1). En producción no se registra
     // ningún listener, ni se llama a la API de guid, ni se loguea nada.
     //
     // Además resuelve los overrides de QA (?vrein_mock, ?vrein_override), que
@@ -97,7 +97,7 @@ export async function App(nube: NubeSDK) {
     });
 
     nube.on('product:variant_selected', async (state) => {
-      await handleVariantSelect(state, storageService, guid);
+      await handleVariantSelect(state, storageService);
     });
 
     nube.on('cart:add:success', async (state) => {

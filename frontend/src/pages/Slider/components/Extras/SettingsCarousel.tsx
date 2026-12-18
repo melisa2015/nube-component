@@ -51,6 +51,21 @@ const SettingsCarousel: React.FC<Props> = ({
     });
   };
 
+  const updateTitleGap = (
+    device: 'desktop' | 'mobile',
+    patch: Partial<ICarouselSettingsVrein['titleGap']['desktop']>,
+  ) => {
+    updateCarrusel({
+      titleGap: {
+        ...carrusel.titleGap,
+        [device]: {
+          ...carrusel.titleGap[device],
+          ...patch,
+        },
+      },
+    });
+  };
+
   return (
     <Box
       id="disenocarrusel"
@@ -148,6 +163,88 @@ const SettingsCarousel: React.FC<Props> = ({
               value={carrusel.gap.mobile.unit}
               onChange={(e) =>
                 updateGap('mobile', {
+                  unit: e.target.value as SizeUnitVrein,
+                })
+              }
+            >
+              <Select.Option label="px" value="px" />
+              <Select.Option label="em" value="em" />
+            </Select>
+          </Box>
+          <HelpTooltip content="Distancia entre el título del carrusel y el carrusel cuando se ve en pantallas de escritorio.">
+            <Text color="neutral-textLow" className="labeldiseno">
+              Espacio entre título y carrusel en computadoras
+            </Text>
+          </HelpTooltip>
+          <Box
+            display="flex"
+            flexDirection="row"
+            gap="3"
+            paddingBottom="4"
+            width="50%"
+          >
+            <Box flex="1">
+              <Input
+                type="number"
+                min={0}
+                max={50}
+                step={1}
+                value={String(carrusel.titleGap.desktop.value)}
+                onChange={(e) =>
+                  updateTitleGap('desktop', {
+                    value: Number(e.target.value),
+                  })
+                }
+              />
+            </Box>
+
+            <Select
+              id="unidtitulocarrusel-desktop"
+              name="unidtitulocarrusel-desktop"
+              value={carrusel.titleGap.desktop.unit}
+              onChange={(e) =>
+                updateTitleGap('desktop', {
+                  unit: e.target.value as SizeUnitVrein,
+                })
+              }
+            >
+              <Select.Option label="px" value="px" />
+              <Select.Option label="em" value="em" />
+            </Select>
+          </Box>
+          <HelpTooltip content="Distancia entre el título del carrusel y el carrusel cuando se ve en celulares.">
+            <Text color="neutral-textLow" className="labeldiseno">
+              Espacio entre título y carrusel en celulares
+            </Text>
+          </HelpTooltip>
+          <Box
+            display="flex"
+            flexDirection="row"
+            gap="3"
+            paddingBottom="4"
+            width="50%"
+          >
+            <Box flex="1">
+              <Input
+                type="number"
+                min={0}
+                max={50}
+                step={1}
+                value={String(carrusel.titleGap.mobile.value)}
+                onChange={(e) =>
+                  updateTitleGap('mobile', {
+                    value: Number(e.target.value),
+                  })
+                }
+              />
+            </Box>
+
+            <Select
+              id="unidtitulocarrusel-mobile"
+              name="unidtitulocarrusel-mobile"
+              value={carrusel.titleGap.mobile.unit}
+              onChange={(e) =>
+                updateTitleGap('mobile', {
                   unit: e.target.value as SizeUnitVrein,
                 })
               }

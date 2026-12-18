@@ -26,7 +26,7 @@ const Container = styled(Box)`
   max-width: calc(100% - 48px);
   margin: 0 auto;
   position: relative;
-  gap: 32px; 
+  gap: 32px;
   align-items: flex-start;
 `;
 
@@ -116,6 +116,20 @@ export function Carousel({
   const { value: gapvalue, unit: gapunit } = resolveGap(carousel.gap.desktop);
 
   const widthstate = initialState.device.screen.innerWidth;
+  const isDesktop = widthstate > 767;
+
+  const ALLOWED_UNITS: readonly SizeUnit[] = ["em", "rem", "px", "%"];
+
+  const titleGapDefault = { value: 32, unit: "px" };
+  const { value: titleGapValue, unit: titleGapUnit } = resolveGap(
+    (isDesktop ? carousel.titleGap?.desktop : carousel.titleGap?.mobile) ??
+      titleGapDefault
+  );
+  const safeTitleGapUnit: SizeUnit = ALLOWED_UNITS.includes(titleGapUnit as SizeUnit)
+    ? (titleGapUnit as SizeUnit)
+    : "px";
+  const titleGapCss = `${titleGapValue}${safeTitleGapUnit}`;
+
   const items = Math.max(
     1,
     Number(widthstate > 767 ? carousel.items.desktop : carousel.items.mobile) ||
@@ -128,7 +142,6 @@ export function Carousel({
   const Wrapper = isModal ? ContainerModal : Container;
   const SideScrollWrapper = isModal ? SideScrollModal : SideScrollCustom;
 
-  const ALLOWED_UNITS: readonly SizeUnit[] = ["em", "rem", "px", "%"];
   const safeUnit: SizeUnit = ALLOWED_UNITS.includes(gapunit as SizeUnit)
     ? (gapunit as SizeUnit)
     : "px";
@@ -136,7 +149,7 @@ export function Carousel({
   console.log("CARDS/WIDTH/ITEMS:", cards.length, cardWidth, items);
 
   return (
-    <Wrapper direction="col" id={`${sectionId}`}>
+    <Wrapper style={{ gap: titleGapCss }} direction="col" id={`${sectionId}`}>
       {title ? (
         <Title heading={5} style={{ fontSize: `${typography.titles.fontSize}px` }}>
           {title}

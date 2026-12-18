@@ -63,6 +63,17 @@ export const DEFAULT_SLIDER_CONFIG: ISliderDesingVrein = {
       desktop: 4,
       mobile: 2,
     },
+
+    titleGap: {
+      desktop: {
+        value: 24,
+        unit: 'px',
+      },
+      mobile: {
+        value: 16,
+        unit: 'px',
+      },
+    },
   },
 
   card: {

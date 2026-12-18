@@ -53,6 +53,18 @@ const CarouselContent: React.FC<CarouselContentProps> = ({
             ...DEFAULT_SLIDER_CONFIG.carousel.items,
             ...design.settings.carousel?.items,
           },
+          titleGap: {
+            ...DEFAULT_SLIDER_CONFIG.carousel.titleGap,
+            ...design.settings.carousel?.titleGap,
+            desktop: {
+              ...DEFAULT_SLIDER_CONFIG.carousel.titleGap.desktop,
+              ...design.settings.carousel?.titleGap?.desktop,
+            },
+            mobile: {
+              ...DEFAULT_SLIDER_CONFIG.carousel.titleGap.mobile,
+              ...design.settings.carousel?.titleGap?.mobile,
+            },
+          },
         },
         card: {
           ...DEFAULT_SLIDER_CONFIG.card,

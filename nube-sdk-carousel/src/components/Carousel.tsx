@@ -102,7 +102,7 @@ export function Carousel({
   console.log("CARDS:", cards.length, cards[0]?.product);
   console.log("SETTINGS:", JSON.stringify(settings?.settings));
 
-  const { carousel, tags, card } = settings.settings;
+  const { carousel, tags, card, typography } = settings.settings;
 
   const {
     freeShippingTag,
@@ -137,7 +137,11 @@ export function Carousel({
 
   return (
     <Wrapper direction="col" id={`${sectionId}`}>
-      {title ? <Title heading={5}>{title}</Title> : <Fragment />}
+      {title ? (
+        <Title heading={5} style={{ fontSize: `${typography.titles.fontSize}px` }}>
+          {title}
+        </Title>
+      ) : <Fragment />}
 
       <SideScrollWrapper hideScrollbar gap={`${gapvalue}${safeUnit}`} width="100%">
         {cards.map(({ product: p, data }) => (
@@ -154,6 +158,7 @@ export function Carousel({
             discountPosition={discountPosition}
             shippingPosition={shippingPosition}
             cardOrder={card.order}
+            typography={typography}
           />
         ))}
       </SideScrollWrapper>

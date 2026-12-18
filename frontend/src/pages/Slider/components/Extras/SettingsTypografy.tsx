@@ -3,29 +3,23 @@ import {
   Box,
   Card,
   Text,
-  Input,
-  Toggle,
+  Input
 } from '@nimbus-ds/components';
 import { ISliderDesingVrein, ITypographyStyleVrein } from '../../slider.types';
 import { HelpTooltip } from '@/components';
 import { Tabs } from '@nimbus-ds/components';
-import { FontPicker } from '../FontPicker/FontPicker';
 
 interface TypographyControlProps {
-  label: string;
   description: string;
   settings: ITypographyStyleVrein;
   onChange: (newSettings: ITypographyStyleVrein) => void;
-  showStyleOptions?: boolean;
 }
 
 // Sub-componente para cada secci�n (T�tulos o Textos)
 const TypographyControl: React.FC<TypographyControlProps> = ({
-  label,
   description,
   settings,
   onChange,
-  showStyleOptions = false,
 }) => {
   return (
     <Card>
@@ -37,26 +31,6 @@ const TypographyControl: React.FC<TypographyControlProps> = ({
       </Card.Header>
       <Card.Body>
         <Box display="flex" flexDirection="column" gap="4">
-          {/* Selector de Fuente */}
-          <Box display="flex" alignItems="center" gap="4">
-            <Box width="30%">
-              <HelpTooltip content="Tipografía aplicada a este texto en todos los carruseles de la tienda.">
-                <Text fontWeight="bold">Fuente</Text>
-              </HelpTooltip>
-            </Box>
-            <Box flex="1">
-              <FontPicker
-                value={settings.fontFamily}
-                onChange={(font) =>
-                  onChange({
-                    ...settings,
-                    fontFamily: font,
-                  })
-                }
-              />
-            </Box>
-          </Box>
-
           {/* Tamaño de letra */}
           <Box display="flex" alignItems="center" gap="4">
             <Box width="30%">
@@ -89,28 +63,37 @@ const TypographyControl: React.FC<TypographyControlProps> = ({
           </Box>
         </Box>
 
-        {/* Toggle de Negrita */}
-        {showStyleOptions && (
+          {/* Grosor de letra */}
           <Box display="flex" alignItems="center" gap="4">
             <Box width="30%">
-              <HelpTooltip content="Activá para mostrar este texto en negrita.">
-                <Text fontWeight="bold">Negrita</Text>
+              <HelpTooltip content="Grosor de la fuente. 400 es normal, 700 es negrita.">
+                <Text fontWeight="bold">Peso (font-weight)</Text>
               </HelpTooltip>
             </Box>
             <Box flex="1" display="flex" alignItems="center" gap="2">
-              <Toggle
-                name={`bold-toggle-${label.replace(/\s+/g, '-').toLowerCase()}`}
-                checked={settings.isBold}
+              {/* Input tipo range nativo (HTML) porque Nimbus no tiene slider num�rico */}
+              <input
+                type="range"
+                min="100"
+                max="900"
+                step="100"
+                style={{ flex: 1, cursor: 'pointer' }}
+                value={settings.fontWeight}
                 onChange={(e) =>
-                  onChange({ ...settings, isBold: e.target.checked })
+                  onChange({ ...settings, fontWeight: Number(e.target.value) })
                 }
               />
-              <Text color="neutral-textLow">
-                {settings.isBold ? 'Activado' : 'Desactivado'}
-              </Text>
+              <Box width="80px">
+                <Input
+                  type="number"
+                  value={settings.fontWeight.toString()}
+                  onChange={(e) =>
+                    onChange({ ...settings, fontWeight: Number(e.target.value) })
+                  }
+                />
+              </Box>
             </Box>
           </Box>
-        )}
 
       </Card.Body>
     </Card >
@@ -147,10 +130,8 @@ export const SettingsTypografy: React.FC<SettingsTypografyProps> = ({
       <Tabs preSelectedTab={0}>
         <Tabs.Item label="Títulos de Carruseles">
           <TypographyControl
-            label="Títulos de Carruseles"
             description="Personaliza cómo se ven los encabezados."
             settings={safeConfig.titles}
-            showStyleOptions
             onChange={(newSettings) =>
               updateTypography({ titles: newSettings })
             }
@@ -158,10 +139,8 @@ export const SettingsTypografy: React.FC<SettingsTypografyProps> = ({
         </Tabs.Item>
         <Tabs.Item label="Nombres de Productos">
           <TypographyControl
-            label="Nombres de Productos"
             description="Personaliza cómo se ven los nombres."
             settings={safeConfig.texts}
-            showStyleOptions
             onChange={(newSettings) =>
               updateTypography({ texts: newSettings })
             }

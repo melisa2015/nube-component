@@ -317,9 +317,8 @@ export interface ICardSettingsVrein {
 }
 
 export interface ITypographyStyleVrein {
-  fontFamily: string;
   fontSize: number;
-  isBold: boolean;
+  fontWeight: number;
 }
 
 export interface ITypographySettingsVrein {

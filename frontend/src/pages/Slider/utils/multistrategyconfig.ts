@@ -78,15 +78,13 @@ export const DEFAULT_SLIDER_CONFIG: ISliderDesingVrein = {
 
   typography: {
     titles: {
-      fontFamily: 'League_Spartan',
       fontSize: 24,
-      isBold: true,
+      fontWeight: 700,
     },
 
     texts: {
-      fontFamily: 'Public Sans',
       fontSize: 16,
-      isBold: false,
+      fontWeight: 400,
     },
   },
 };

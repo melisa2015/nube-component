@@ -13,7 +13,8 @@ import { FreeShippingIcon } from "../constants/icons";
 import {
   CardElementIdVrein,
   discountDisplay,
-  CardData
+  CardData,
+  ITypographySettingsVrein
 } from "../types";
 
 interface ProductCardProps {
@@ -29,6 +30,7 @@ interface ProductCardProps {
   discountDisplay: discountDisplay;
   discountIsInfoPosition: boolean;
   cardOrder: CardElementIdVrein[];
+  typography: ITypographySettingsVrein;
 }
 
 const ImageContainer = styled(Box)`
@@ -85,7 +87,6 @@ const Name = styled(Text)`
 const PriceNormal = styled(Text)`
   margin: 0;
   font-family: ${theme.typography.body.font};
-  font-weight: 700;
   line-height: ${theme.typography.base.lineHeight};
   color: ${theme.color.text.high};
 `;
@@ -121,7 +122,8 @@ export function CardItem({
   shippingPosition,
   discountDisplay,
   discountIsInfoPosition,
-  cardOrder
+  cardOrder,
+  typography
 }: ProductCardProps) {
   const showFreeShippingTag = product.free_shipping && freeShippingTag;
 
@@ -203,7 +205,13 @@ export function CardItem({
           <></>
         )}
 
-        <PriceNormal style={{ order: orderMap.price }}>
+        <PriceNormal
+          style={{
+            order: orderMap.price,
+            fontWeight: typography.precios.fontWeight,
+            fontSize: `${typography.precios.fontSize}px`
+          }}
+        >
           {data.formattedPrice}
         </PriceNormal>
 

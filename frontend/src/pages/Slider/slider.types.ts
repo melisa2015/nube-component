@@ -149,7 +149,6 @@ export interface IColorFieldVrein {
 }
 
 export interface ICarouselSettingsVrein {
-  colors: IColorsVrein;
   gap: IResponsiveVrein<ISizeVrein>;
   items: IResponsiveVrein<number>;
 }

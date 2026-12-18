@@ -1,21 +1,16 @@
 import React from 'react';
 import {
-  Accordion,
   Box,
-  Checkbox,
   Input,
   Select,
   Tabs,
   Text,
 } from '@nimbus-ds/components';
 import {
-  ColorPickerVrein,
   ICarouselSettingsVrein,
-  IColorFieldVrein,
   SizeUnitVrein,
   ICardSettingsVrein,
 } from '../../slider.types';
-import ColorAccordionField from '../ColorPicker/ColorAccordionField';
 import CardElementsOrder from './CardElementsOrder';
 import { HelpTooltip } from '@/components';
 
@@ -32,10 +27,6 @@ const SettingsCarousel: React.FC<Props> = ({
   card,
   updateCard,
 }) => {
-  const [selectedItem, setSelectedItem] = React.useState<string | null>(null);
-  const [pickerType, setPickerType] = React.useState<ColorPickerVrein | null>(
-    null,
-  );
   const updateGap = (
     device: 'desktop' | 'mobile',
     patch: Partial<ICarouselSettingsVrein['gap']['desktop']>,
@@ -60,38 +51,6 @@ const SettingsCarousel: React.FC<Props> = ({
     });
   };
 
-  const updateColores = (
-    changes: Partial<ICarouselSettingsVrein['colors']>,
-  ) => {
-    updateCarrusel({
-      colors: {
-        ...carrusel.colors,
-        ...changes,
-      },
-    });
-  };
-
-  const colorFields: IColorFieldVrein[] = [
-    {
-      title: 'Color de fondo',
-      type: 'background',
-      value: carrusel.colors.background,
-      onChange: (value) => updateColores({ background: value }),
-    },
-    {
-      title: 'Color de texto',
-      type: 'text',
-      value: carrusel.colors.text,
-      onChange: (value) => updateColores({ text: value }),
-    },
-    {
-      title: 'Color de bordes',
-      type: 'border',
-      value: carrusel.colors.border,
-      onChange: (value) => updateColores({ border: value }),
-    },
-  ];
-
   return (
     <Box
       id="disenocarrusel"
@@ -108,35 +67,6 @@ const SettingsCarousel: React.FC<Props> = ({
       </Text>
 
       <Tabs preSelectedTab={0}>
-        <Tabs.Item label="Colores de sección">
-          <Checkbox
-            name="checkboxcolores"
-            label="Usar estos colores para la sección"
-            checked={carrusel.colors.enabled}
-            onChange={(e) => updateColores({ enabled: e.target.checked })}
-          />
-          <Accordion
-            id="acordionColor"
-            selectedItem={selectedItem ?? undefined}
-            onItemSelect={(item) => setSelectedItem(item)}
-          >
-            {colorFields.map((field, index) => (
-              <ColorAccordionField
-                key={field.type}
-                index={String(index)}
-                title={field.title}
-                value={field.value}
-                type={field.type}
-                activePicker={pickerType}
-                setActivePicker={setPickerType}
-                selectedItem={selectedItem}
-                setSelectedItem={setSelectedItem}
-                onChange={field.onChange}
-                isOpen={selectedItem === String(index)}
-              />
-            ))}
-          </Accordion>
-        </Tabs.Item>
         <Tabs.Item label="Espacios entre cards">
           {/*
           <HelpTooltip content="Cuántos productos se muestran a la vez en el carrusel cuando se ve en pantallas de escritorio.">

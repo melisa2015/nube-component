@@ -65,6 +65,18 @@ const CarouselContent: React.FC<CarouselContentProps> = ({
               ...design.settings.carousel?.titleGap?.mobile,
             },
           },
+          sideGap: {
+            ...DEFAULT_SLIDER_CONFIG.carousel.sideGap,
+            ...design.settings.carousel?.sideGap,
+            desktop: {
+              ...DEFAULT_SLIDER_CONFIG.carousel.sideGap.desktop,
+              ...design.settings.carousel?.sideGap?.desktop,
+            },
+            mobile: {
+              ...DEFAULT_SLIDER_CONFIG.carousel.sideGap.mobile,
+              ...design.settings.carousel?.sideGap?.mobile,
+            },
+          },
         },
         card: {
           ...DEFAULT_SLIDER_CONFIG.card,

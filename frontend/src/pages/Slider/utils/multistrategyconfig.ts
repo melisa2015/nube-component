@@ -74,6 +74,17 @@ export const DEFAULT_SLIDER_CONFIG: ISliderDesingVrein = {
         unit: 'px',
       },
     },
+
+    sideGap: {
+      desktop: {
+        value: 20,
+        unit: 'px',
+      },
+      mobile: {
+        value: 12,
+        unit: 'px',
+      },
+    },
   },
 
   card: {

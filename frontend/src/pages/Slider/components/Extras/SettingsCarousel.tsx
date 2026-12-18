@@ -66,6 +66,21 @@ const SettingsCarousel: React.FC<Props> = ({
     });
   };
 
+  const updateSideGap = (
+    device: 'desktop' | 'mobile',
+    patch: Partial<ICarouselSettingsVrein['sideGap']['desktop']>,
+  ) => {
+    updateCarrusel({
+      sideGap: {
+        ...carrusel.sideGap,
+        [device]: {
+          ...carrusel.sideGap[device],
+          ...patch,
+        },
+      },
+    });
+  };
+
   return (
     <Box
       id="disenocarrusel"
@@ -245,6 +260,88 @@ const SettingsCarousel: React.FC<Props> = ({
               value={carrusel.titleGap.mobile.unit}
               onChange={(e) =>
                 updateTitleGap('mobile', {
+                  unit: e.target.value as SizeUnitVrein,
+                })
+              }
+            >
+              <Select.Option label="px" value="px" />
+              <Select.Option label="em" value="em" />
+            </Select>
+          </Box>
+          <HelpTooltip content="Distancia entre los bordes laterales del carrusel y el borde de la pantalla cuando se ve en pantallas de escritorio.">
+            <Text color="neutral-textLow" className="labeldiseno">
+              Espacios laterales del carrusel en computadoras
+            </Text>
+          </HelpTooltip>
+          <Box
+            display="flex"
+            flexDirection="row"
+            gap="3"
+            paddingBottom="4"
+            width="50%"
+          >
+            <Box flex="1">
+              <Input
+                type="number"
+                min={0}
+                max={50}
+                step={1}
+                value={String(carrusel.sideGap.desktop.value)}
+                onChange={(e) =>
+                  updateSideGap('desktop', {
+                    value: Number(e.target.value),
+                  })
+                }
+              />
+            </Box>
+
+            <Select
+              id="unidlateralesdesk-desktop"
+              name="unidlateralesdesk-desktop"
+              value={carrusel.sideGap.desktop.unit}
+              onChange={(e) =>
+                updateSideGap('desktop', {
+                  unit: e.target.value as SizeUnitVrein,
+                })
+              }
+            >
+              <Select.Option label="px" value="px" />
+              <Select.Option label="em" value="em" />
+            </Select>
+          </Box>
+          <HelpTooltip content="Distancia entre los bordes laterales del carrusel y el borde de la pantalla cuando se ve en celulares.">
+            <Text color="neutral-textLow" className="labeldiseno">
+              Espacios laterales del carrusel en celulares
+            </Text>
+          </HelpTooltip>
+          <Box
+            display="flex"
+            flexDirection="row"
+            gap="3"
+            paddingBottom="4"
+            width="50%"
+          >
+            <Box flex="1">
+              <Input
+                type="number"
+                min={0}
+                max={50}
+                step={1}
+                value={String(carrusel.sideGap.mobile.value)}
+                onChange={(e) =>
+                  updateSideGap('mobile', {
+                    value: Number(e.target.value),
+                  })
+                }
+              />
+            </Box>
+
+            <Select
+              id="unidlateralesdesk-mobile"
+              name="unidlateralesdesk-mobile"
+              value={carrusel.sideGap.mobile.unit}
+              onChange={(e) =>
+                updateSideGap('mobile', {
                   unit: e.target.value as SizeUnitVrein,
                 })
               }

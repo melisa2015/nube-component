@@ -23,7 +23,6 @@ interface Props {
 }
 
 const Container = styled(Box)`
-  max-width: calc(100% - 48px);
   margin: 0 auto;
   position: relative;
   gap: 32px;
@@ -130,6 +129,16 @@ export function Carousel({
     : "px";
   const titleGapCss = `${titleGapValue}${safeTitleGapUnit}`;
 
+  const sideGapDefault = { value: 16, unit: "px" };
+  const { value: sideGapValue, unit: sideGapUnit } = resolveGap(
+    (isDesktop ? carousel.sideGap?.desktop : carousel.sideGap?.mobile) ??
+      sideGapDefault
+  );
+  const safeSideGapUnit: SizeUnit = ALLOWED_UNITS.includes(sideGapUnit as SizeUnit)
+    ? (sideGapUnit as SizeUnit)
+    : "px";
+  const sideGapCss = `${sideGapValue}${safeSideGapUnit}`;
+
   const items = Math.max(
     1,
     Number(widthstate > 767 ? carousel.items.desktop : carousel.items.mobile) ||
@@ -149,14 +158,28 @@ export function Carousel({
   console.log("CARDS/WIDTH/ITEMS:", cards.length, cardWidth, items);
 
   return (
-    <Wrapper style={{ gap: titleGapCss }} direction="col" id={`${sectionId}`}>
+    <Wrapper
+      style={{
+        gap: titleGapCss,
+        ...(!isModal && {
+          maxWidth: `calc(100% - ${sideGapValue * 2}${safeSideGapUnit})`,
+        }),
+      }}
+      direction="col"
+      id={`${sectionId}`}
+    >
       {title ? (
         <Title heading={5} style={{ fontSize: `${typography.titles.fontSize}px` }}>
           {title}
         </Title>
       ) : <Fragment />}
 
-      <SideScrollWrapper hideScrollbar gap={`${gapvalue}${safeUnit}`} width="100%">
+      <SideScrollWrapper
+        hideScrollbar
+        gap={`${gapvalue}${safeUnit}`}
+        width="100%"
+        style={{ padding: `0 ${sideGapCss}` }}
+      >
         {cards.map(({ product: p, data }) => (
           <CardItem
             key={p.id}

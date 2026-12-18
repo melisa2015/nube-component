@@ -305,6 +305,7 @@ export interface ICarouselSettingsVrein {
   gap: IResponsiveVrein<ISizeVrein>;
   items: IResponsiveVrein<number>;
   titleGap: IResponsiveVrein<ISizeVrein>;
+  sideGap: IResponsiveVrein<ISizeVrein>;
 }
 
 export type CardElementIdVrein =

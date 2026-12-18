@@ -51,7 +51,7 @@ const DesingGeneral: React.FC<DesingGeneralProps> = ({
             updateCucarda={updateCucarda}
           />
         </Tabs.Item>
-        <Tabs.Item label="Tipo de letra">
+        <Tabs.Item label="Fuentes">
           <SettingsTypografy
             typography={config.typography}
             updateTypography={updateTypography}

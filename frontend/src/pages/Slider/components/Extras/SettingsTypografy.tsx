@@ -112,6 +112,7 @@ export const SettingsTypografy: React.FC<SettingsTypografyProps> = ({
   const safeConfig = {
     titles: typography.titles,
     texts: typography.texts,
+    precios: typography.precios,
   };
 
   return (
@@ -143,6 +144,15 @@ export const SettingsTypografy: React.FC<SettingsTypografyProps> = ({
             settings={safeConfig.texts}
             onChange={(newSettings) =>
               updateTypography({ texts: newSettings })
+            }
+          />
+        </Tabs.Item>
+        <Tabs.Item label="Precios">
+          <TypographyControl
+            description="Personaliza cómo se ven los precios."
+            settings={safeConfig.precios}
+            onChange={(newSettings) =>
+              updateTypography({ precios: newSettings })
             }
           />
         </Tabs.Item>

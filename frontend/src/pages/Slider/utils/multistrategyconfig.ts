@@ -86,5 +86,10 @@ export const DEFAULT_SLIDER_CONFIG: ISliderDesingVrein = {
       fontSize: 16,
       fontWeight: 400,
     },
+
+    precios: {
+      fontSize: 16,
+      fontWeight: 700,
+    },
   },
 };

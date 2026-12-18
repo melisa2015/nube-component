@@ -171,6 +171,7 @@ export interface ITypographyStyleVrein {
 export interface ITypographySettingsVrein {
   titles: ITypographyStyleVrein;
   texts: ITypographyStyleVrein;
+  precios: ITypographyStyleVrein;
 }
 
 export interface ISliderDesingVrein {

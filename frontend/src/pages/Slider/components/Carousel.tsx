@@ -33,10 +33,6 @@ const CarouselContent: React.FC<CarouselContentProps> = ({
         carousel: {
           ...DEFAULT_SLIDER_CONFIG.carousel,
           ...design.settings.carousel,
-          colors: {
-            ...DEFAULT_SLIDER_CONFIG.carousel.colors,
-            ...design.settings.carousel?.colors,
-          },
           gap: {
             ...DEFAULT_SLIDER_CONFIG.carousel.gap,
             ...design.settings.carousel?.gap,

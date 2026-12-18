@@ -117,7 +117,7 @@ const SettingsCarousel: React.FC<Props> = ({
       </Text>
 
       <Tabs preSelectedTab={0}>
-        <Tabs.Item label="Espacios entre cards">
+        <Tabs.Item label="Espacios y margenes">
           {/*
           <HelpTooltip content="Cuántos productos se muestran a la vez en el carrusel cuando se ve en pantallas de escritorio.">
             <Text color="neutral-textLow" className="labeldiseno">

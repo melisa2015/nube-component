@@ -35,8 +35,6 @@ const ContainerModal = styled(Container)`
 
 const Title = styled(Text)`
   font-family: ${theme.heading.font};
-  font-weight: ${theme.heading.fontWeight};
-  
   letter-spacing: ${theme.heading.letterSpacing};
   color: ${theme.color.text.high};
 `;
@@ -189,7 +187,7 @@ export function Carousel({
       id={`${sectionId}`}
     >
       {title ? (
-        <Title heading={5} style={{ fontSize: `${typography.titles.fontSize}px` }}>
+        <Title heading={5} style={{ fontSize: `${typography.titles.fontSize}px`, fontWeight: `${typography.titles.fontWeight}` }}>
           {title}
         </Title>
       ) : <Fragment />}

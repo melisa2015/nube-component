@@ -14,7 +14,8 @@ import {
   CardElementIdVrein,
   discountDisplay,
   CardData,
-  ITypographySettingsVrein
+  ITypographySettingsVrein,
+  ICardGapVrein
 } from "../types";
 
 interface ProductCardProps {
@@ -31,6 +32,7 @@ interface ProductCardProps {
   discountIsInfoPosition: boolean;
   cardOrder: CardElementIdVrein[];
   typography: ITypographySettingsVrein;
+  cardGap: ICardGapVrein;
 }
 
 const ImageContainer = styled(Box)`
@@ -48,10 +50,6 @@ const InfoCard = styled(Column)`
   flex-direction: column;
   position: relative;
   color: ${theme.color.main.foreground};
-  gap: 16px;
-  padding-top: 16px;
-  padding-bottom: 8px;
-  
 `;
 
 export const LinkCard = styled(Link)`
@@ -118,13 +116,14 @@ export function CardItem({
   width,
   discountTag,
   freeShippingTag,
-  discountPosition,
-  shippingPosition,
-  discountDisplay,
-  discountIsInfoPosition,
-  cardOrder,
-  typography
-}: ProductCardProps) {
+            discountPosition,
+            shippingPosition,
+            discountDisplay,
+            discountIsInfoPosition,
+            cardOrder,
+            typography,
+            cardGap
+          }: ProductCardProps) {
   const showFreeShippingTag = product.free_shipping && freeShippingTag;
 
   const orderMap = cardOrder.reduce(
@@ -177,7 +176,13 @@ export function CardItem({
         )}
       </ImageContainer>
 
-      <InfoCard>
+      <InfoCard
+        style={{
+          gap: `${cardGap.between.value}${cardGap.between.unit}`,
+          paddingTop: `${cardGap.top.value}${cardGap.top.unit}`,
+          paddingBottom: `${cardGap.bottom.value}${cardGap.bottom.unit}`,
+        }}
+      >
         <Name>{data.name}</Name>
 
         {data.formattedPromo ? (

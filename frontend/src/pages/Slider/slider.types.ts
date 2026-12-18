@@ -101,6 +101,12 @@ export interface ISizeVrein {
   unit: SizeUnitVrein;
 }
 
+export interface ICardGapVrein {
+  top: ISizeVrein;
+  bottom: ISizeVrein;
+  between: ISizeVrein;
+}
+
 export type discountDisplay = "tag" | "infocard";
 
 export type ColorPickerVrein = "background" | "text" | "border";
@@ -153,6 +159,7 @@ export interface ICarouselSettingsVrein {
   items: IResponsiveVrein<number>;
   titleGap: IResponsiveVrein<ISizeVrein>;
   sideGap: IResponsiveVrein<ISizeVrein>;
+  cardGap: IResponsiveVrein<ICardGapVrein>;
 }
 
 export type CardElementIdVrein =

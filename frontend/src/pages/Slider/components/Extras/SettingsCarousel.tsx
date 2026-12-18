@@ -10,6 +10,7 @@ import {
   ICarouselSettingsVrein,
   SizeUnitVrein,
   ICardSettingsVrein,
+  ISizeVrein,
 } from '../../slider.types';
 import CardElementsOrder from './CardElementsOrder';
 import { HelpTooltip } from '@/components';
@@ -76,6 +77,25 @@ const SettingsCarousel: React.FC<Props> = ({
         [device]: {
           ...carrusel.sideGap[device],
           ...patch,
+        },
+      },
+    });
+  };
+
+  const updateCardGap = (
+    device: 'desktop' | 'mobile',
+    field: 'top' | 'bottom' | 'between',
+    patch: Partial<ISizeVrein>,
+  ) => {
+    updateCarrusel({
+      cardGap: {
+        ...carrusel.cardGap,
+        [device]: {
+          ...carrusel.cardGap[device],
+          [field]: {
+            ...carrusel.cardGap[device][field],
+            ...patch,
+          },
         },
       },
     });
@@ -336,12 +356,256 @@ const SettingsCarousel: React.FC<Props> = ({
               />
             </Box>
 
+              <Select
+                id="unidlateralesdesk-mobile"
+                name="unidlateralesdesk-mobile"
+                value={carrusel.sideGap.mobile.unit}
+                onChange={(e) =>
+                  updateSideGap('mobile', {
+                    unit: e.target.value as SizeUnitVrein,
+                  })
+                }
+              >
+                <Select.Option label="px" value="px" />
+                <Select.Option label="em" value="em" />
+              </Select>
+          </Box>
+          <HelpTooltip content="Espacio interno de cada tarjeta del carrusel cuando se ve en pantallas de escritorio.">
+            <Text color="neutral-textLow" className="labeldiseno">
+              Espacios en cada card/tarjeta en computadoras
+            </Text>
+          </HelpTooltip>
+          <Text color="neutral-textLow" className="labeldiseno">
+            Arriba
+          </Text>
+          <Box
+            display="flex"
+            flexDirection="row"
+            gap="3"
+            paddingBottom="2"
+            width="50%"
+          >
+            <Box flex="1">
+              <Input
+                type="number"
+                min={0}
+                max={50}
+                step={1}
+                value={String(carrusel.cardGap.desktop.top.value)}
+                onChange={(e) =>
+                  updateCardGap('desktop', 'top', {
+                    value: Number(e.target.value),
+                  })
+                }
+              />
+            </Box>
+
             <Select
-              id="unidlateralesdesk-mobile"
-              name="unidlateralesdesk-mobile"
-              value={carrusel.sideGap.mobile.unit}
+              id="unidcardgap-top-desktop"
+              name="unidcardgap-top-desktop"
+              value={carrusel.cardGap.desktop.top.unit}
               onChange={(e) =>
-                updateSideGap('mobile', {
+                updateCardGap('desktop', 'top', {
+                  unit: e.target.value as SizeUnitVrein,
+                })
+              }
+            >
+              <Select.Option label="px" value="px" />
+              <Select.Option label="em" value="em" />
+            </Select>
+          </Box>
+          <Text color="neutral-textLow" className="labeldiseno">
+            Abajo
+          </Text>
+          <Box
+            display="flex"
+            flexDirection="row"
+            gap="3"
+            paddingBottom="2"
+            width="50%"
+          >
+            <Box flex="1">
+              <Input
+                type="number"
+                min={0}
+                max={50}
+                step={1}
+                value={String(carrusel.cardGap.desktop.bottom.value)}
+                onChange={(e) =>
+                  updateCardGap('desktop', 'bottom', {
+                    value: Number(e.target.value),
+                  })
+                }
+              />
+            </Box>
+
+            <Select
+              id="unidcardgap-bottom-desktop"
+              name="unidcardgap-bottom-desktop"
+              value={carrusel.cardGap.desktop.bottom.unit}
+              onChange={(e) =>
+                updateCardGap('desktop', 'bottom', {
+                  unit: e.target.value as SizeUnitVrein,
+                })
+              }
+            >
+              <Select.Option label="px" value="px" />
+              <Select.Option label="em" value="em" />
+            </Select>
+          </Box>
+          <Text color="neutral-textLow" className="labeldiseno">
+            Entre elementos
+          </Text>
+          <Box
+            display="flex"
+            flexDirection="row"
+            gap="3"
+            paddingBottom="2"
+            width="50%"
+          >
+            <Box flex="1">
+              <Input
+                type="number"
+                min={0}
+                max={50}
+                step={1}
+                value={String(carrusel.cardGap.desktop.between.value)}
+                onChange={(e) =>
+                  updateCardGap('desktop', 'between', {
+                    value: Number(e.target.value),
+                  })
+                }
+              />
+            </Box>
+
+            <Select
+              id="unidcardgap-between-desktop"
+              name="unidcardgap-between-desktop"
+              value={carrusel.cardGap.desktop.between.unit}
+              onChange={(e) =>
+                updateCardGap('desktop', 'between', {
+                  unit: e.target.value as SizeUnitVrein,
+                })
+              }
+            >
+              <Select.Option label="px" value="px" />
+              <Select.Option label="em" value="em" />
+            </Select>
+          </Box>
+          <HelpTooltip content="Espacio interno de cada tarjeta del carrusel cuando se ve en celulares.">
+            <Text color="neutral-textLow" className="labeldiseno">
+              Espacios en cada card/tarjeta en celulares
+            </Text>
+          </HelpTooltip>
+          <Text color="neutral-textLow" className="labeldiseno">
+            Arriba
+          </Text>
+          <Box
+            display="flex"
+            flexDirection="row"
+            gap="3"
+            paddingBottom="2"
+            width="50%"
+          >
+            <Box flex="1">
+              <Input
+                type="number"
+                min={0}
+                max={50}
+                step={1}
+                value={String(carrusel.cardGap.mobile.top.value)}
+                onChange={(e) =>
+                  updateCardGap('mobile', 'top', {
+                    value: Number(e.target.value),
+                  })
+                }
+              />
+            </Box>
+
+            <Select
+              id="unidcardgap-top-mobile"
+              name="unidcardgap-top-mobile"
+              value={carrusel.cardGap.mobile.top.unit}
+              onChange={(e) =>
+                updateCardGap('mobile', 'top', {
+                  unit: e.target.value as SizeUnitVrein,
+                })
+              }
+            >
+              <Select.Option label="px" value="px" />
+              <Select.Option label="em" value="em" />
+            </Select>
+          </Box>
+          <Text color="neutral-textLow" className="labeldiseno">
+            Abajo
+          </Text>
+          <Box
+            display="flex"
+            flexDirection="row"
+            gap="3"
+            paddingBottom="2"
+            width="50%"
+          >
+            <Box flex="1">
+              <Input
+                type="number"
+                min={0}
+                max={50}
+                step={1}
+                value={String(carrusel.cardGap.mobile.bottom.value)}
+                onChange={(e) =>
+                  updateCardGap('mobile', 'bottom', {
+                    value: Number(e.target.value),
+                  })
+                }
+              />
+            </Box>
+
+            <Select
+              id="unidcardgap-bottom-mobile"
+              name="unidcardgap-bottom-mobile"
+              value={carrusel.cardGap.mobile.bottom.unit}
+              onChange={(e) =>
+                updateCardGap('mobile', 'bottom', {
+                  unit: e.target.value as SizeUnitVrein,
+                })
+              }
+            >
+              <Select.Option label="px" value="px" />
+              <Select.Option label="em" value="em" />
+            </Select>
+          </Box>
+          <Text color="neutral-textLow" className="labeldiseno">
+            Entre elementos
+          </Text>
+          <Box
+            display="flex"
+            flexDirection="row"
+            gap="3"
+            paddingBottom="2"
+            width="50%"
+          >
+            <Box flex="1">
+              <Input
+                type="number"
+                min={0}
+                max={50}
+                step={1}
+                value={String(carrusel.cardGap.mobile.between.value)}
+                onChange={(e) =>
+                  updateCardGap('mobile', 'between', {
+                    value: Number(e.target.value),
+                  })
+                }
+              />
+            </Box>
+
+            <Select
+              id="unidcardgap-between-mobile"
+              name="unidcardgap-between-mobile"
+              value={carrusel.cardGap.mobile.between.unit}
+              onChange={(e) =>
+                updateCardGap('mobile', 'between', {
                   unit: e.target.value as SizeUnitVrein,
                 })
               }

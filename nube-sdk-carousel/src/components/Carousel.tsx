@@ -149,7 +149,15 @@ export function Carousel({
   const safeSideGapUnit: SizeUnit = ALLOWED_UNITS.includes(sideGapUnit as SizeUnit)
     ? (sideGapUnit as SizeUnit)
     : "px";
-  const sideGapCss = `${sideGapValue}${safeSideGapUnit}`;
+    
+  const cardGapDefault = {
+    top: { value: 16, unit: "px" as const },
+    bottom: { value: 8, unit: "px" as const },
+    between: { value: 16, unit: "px" as const },
+  };
+  const cardGapDevice = isDesktop
+    ? (carousel.cardGap?.desktop ?? cardGapDefault)
+    : (carousel.cardGap?.mobile ?? cardGapDefault);
 
   const items = Math.max(
     1,
@@ -207,6 +215,7 @@ export function Carousel({
             shippingPosition={shippingPosition}
             cardOrder={card.order}
             typography={typography}
+            cardGap={cardGapDevice}
           />
         ))}
       </SideScrollWrapper>

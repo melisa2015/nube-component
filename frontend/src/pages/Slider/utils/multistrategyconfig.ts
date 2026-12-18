@@ -85,6 +85,19 @@ export const DEFAULT_SLIDER_CONFIG: ISliderDesingVrein = {
         unit: 'px',
       },
     },
+
+    cardGap: {
+      desktop: {
+        top: { value: 12, unit: 'px' },
+        bottom: { value: 12, unit: 'px' },
+        between: { value: 8, unit: 'px' },
+      },
+      mobile: {
+        top: { value: 10, unit: 'px' },
+        bottom: { value: 10, unit: 'px' },
+        between: { value: 6, unit: 'px' },
+      },
+    },
   },
 
   card: {

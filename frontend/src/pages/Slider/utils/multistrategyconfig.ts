@@ -48,13 +48,6 @@ export const DEFAULT_SLIDER_CONFIG: ISliderDesingVrein = {
   ],
 
   carousel: {
-    colors: {
-      enabled: false,
-      background: '#ffffff',
-      text: '#000000',
-      border: '#FFFFFF',
-    },
-
     gap: {
       desktop: {
         value: 10,

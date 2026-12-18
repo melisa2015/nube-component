@@ -7,8 +7,8 @@
  * además mataba el fetch real incluso en QA) y ahora la toma
  * `isMockEnabled()`, resuelto desde `?vrein_mock` en `debug/debugOverrides.ts`.
  *
- *   ?vrein_desarrollo=1                    -> mock activo (default, comportamiento previo)
- *   ?vrein_desarrollo=1&vrein_mock=0       -> API real
+ *   ?vrein_dev=1                    -> mock activo (default, comportamiento previo)
+ *   ?vrein_dev=1&vrein_mock=0       -> API real
  *   debug inactivo                  -> API real (el plugin no corre)
  */
 export const mockBannerResponse = [

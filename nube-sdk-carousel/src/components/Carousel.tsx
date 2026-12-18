@@ -46,18 +46,28 @@ const SideScrollCustom = styled(SideScroll)`
   display: flex;
   flex-wrap: nowrap;
   overflow-x: auto;
+  position: relative;
+  grid-template-columns: none !important;
 
   .nube-side-scroll-nav[aria-label="Scroll right"] {
-
-    right: -35px;
+    border: 1px solid;
+    width: 4%;
+    position: absolute;
+    left: 96%;
+    top: 50%;
+    z-index: 99;
     background: ${theme.color.main.background};
     color: ${theme.color.main.foreground};
     border: 1px solid ${theme.border.color};
     border-radius: ${theme.border.radius};
   }
   .nube-side-scroll-nav[aria-label="Scroll left"] {
-  
-    left: -35px;
+    border: 1px solid;
+    width: 4%;
+    position: absolute;
+    left: 2%;
+    top: 50%;
+    z-index: 99;
     background: ${theme.color.main.background};
     color: ${theme.color.main.foreground};
     border: 1px solid ${theme.border.color};
@@ -66,6 +76,8 @@ const SideScrollCustom = styled(SideScroll)`
 
   .nube-side-scroll-content.nube-side-scroll-content-no-scrollbar {
     justify-content: flex-start;
+    padding: 0;
+    gap: 0;
   }
 `;
 
@@ -178,7 +190,7 @@ export function Carousel({
         hideScrollbar
         gap={`${gapvalue}${safeUnit}`}
         width="100%"
-        style={{ padding: `0 ${sideGapCss}` }}
+        style={{ padding: 0 }}
       >
         {cards.map(({ product: p, data }) => (
           <CardItem

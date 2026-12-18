@@ -98,7 +98,6 @@ export function Carousel({
   locale = "es",
   variant = "default"
 }: Props) {
-  console.log("PRODUCTOS: ", products);
   const initialState: Readonly<NubeSDKState> = nube.getState();
 
   const cards = products
@@ -107,9 +106,6 @@ export function Carousel({
       product,
       data: cardDataRender(product, locale, initialState)
     }));
-
-  console.log("CARDS:", cards.length, cards[0]?.product);
-  console.log("SETTINGS:", JSON.stringify(settings?.settings));
 
   const { carousel, tags, card, typography } = settings.settings;
 
@@ -172,8 +168,6 @@ export function Carousel({
   const safeUnit: SizeUnit = ALLOWED_UNITS.includes(gapunit as SizeUnit)
     ? (gapunit as SizeUnit)
     : "px";
-
-  console.log("CARDS/WIDTH/ITEMS:", cards.length, cardWidth, items);
 
   return (
     <Wrapper

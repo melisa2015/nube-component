@@ -101,7 +101,6 @@ export async function fetchPublicSliderSettings(
     storeid,
     "slider"
   );
-  console.log("SLIDER: ", sliderData);
   return sliderData;
 }
 

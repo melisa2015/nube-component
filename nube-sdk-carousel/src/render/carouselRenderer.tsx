@@ -118,7 +118,7 @@ export async function renderCarouselPorSlot(
         const impressionKey = `${slotName}-${sectionId}-${strategyType}-${guid}`;
 
         const url = nube.getState().location.url;
-        if (!sentImpressions.has(impressionKey)) {
+        if (!sentImpressions.has(impressionKey)) {/*
           console.log("[BrainDW] Enviando impresión de carrusel:", {
             storeid: effectiveStoreId,
             guid,
@@ -128,7 +128,7 @@ export async function renderCarouselPorSlot(
             slot: slotName,
             strategy: strategyType,
             products: carousel.products
-          });
+          });*/
 
           const impressionResponse = await sendCarouselImpression({
             storeid: effectiveStoreId,

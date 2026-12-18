@@ -1,7 +1,7 @@
 import type { NubeSDKState } from "@tiendanube/nube-sdk-types";
 import AsyncStorageService from "../services/AsyncStorageService";
 
-const DEV_PARAM = "vrein_dev";
+const DEV_PARAM = "vrein_desarrollo";
 const MOCK_PARAM = "vrein_mock";
 const OVERRIDE_PARAM = "vrein_override";
 
@@ -35,7 +35,7 @@ async function readBooleanParam(
  * reales en producción. El query param tiene prioridad sobre lo persistido
  * y lo actualiza, para no depender de repetirlo en cada navegación.
  *
- * ?vrein_dev=1 (o "true") activa. ?vrein_dev=0 (o "false") desactiva.
+ * ?vrein_desarrollo=1 (o "true") activa. ?vrein_desarrollo=0 (o "false") desactiva.
  */
 export async function resolveDebugMode(
   state: NubeSDKState,
@@ -48,7 +48,7 @@ export async function resolveDebugMode(
     return param;
   }
 
-  console.log('[Debug] vrein_dev: ', await storageService.isDebugMode());
+  console.log('[Debug] vrein_desarrollo: ', await storageService.isDebugMode());
 
   return await storageService.isDebugMode();
 }

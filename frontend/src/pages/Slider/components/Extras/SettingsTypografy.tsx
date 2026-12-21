@@ -1,13 +1,7 @@
 import React from 'react';
-import {
-  Box,
-  Card,
-  Text,
-  Input
-} from '@nimbus-ds/components';
+import { Box, Card, Input, Tabs, Text, Title } from '@nimbus-ds/components';
 import { ISliderDesingVrein, ITypographyStyleVrein } from '../../slider.types';
 import { HelpTooltip } from '@/components';
-import { Tabs } from '@nimbus-ds/components';
 
 interface TypographyControlProps {
   description: string;
@@ -15,7 +9,6 @@ interface TypographyControlProps {
   onChange: (newSettings: ITypographyStyleVrein) => void;
 }
 
-// Sub-componente para cada secci�n (T�tulos o Textos)
 const TypographyControl: React.FC<TypographyControlProps> = ({
   description,
   settings,
@@ -24,65 +17,59 @@ const TypographyControl: React.FC<TypographyControlProps> = ({
   return (
     <Card>
       <Card.Header>
-        {/*<Title as="h5">{label}</Title>*/}
         <Text fontSize="caption" color="neutral-textLow">
           {description}
         </Text>
       </Card.Header>
       <Card.Body>
-        <Box display="flex" flexDirection="column" gap="4">
-          {/* Tamaño de letra */}
-          <Box display="flex" alignItems="center" gap="4">
-            <Box width="30%">
-              <HelpTooltip content="Tamaño del texto en píxeles. Recomendado: 18-28px para títulos, 14-16px para nombres de producto.">
-                <Text fontWeight="bold">Tamaño (px)</Text>
-              </HelpTooltip>
+        <Box display="flex" flexDirection="column" gap="5">
+          <Box display="flex" flexDirection="column" gap="2">
+            <HelpTooltip content="Tamaño del texto en píxeles. Recomendado: 18-28px para títulos, 14-16px para nombres de producto.">
+              <Title as="h5">Tamaño (px)</Title>
+            </HelpTooltip>
+            <Box display="flex" alignItems="center" gap="3" width="50%">
+              <Box flex="1">
+                <input
+                  type="range"
+                  min="10"
+                  max="60"
+                  style={{ width: '100%', cursor: 'pointer' }}
+                  value={settings.fontSize}
+                  onChange={(e) =>
+                    onChange({ ...settings, fontSize: Number(e.target.value) })
+                  }
+                />
+              </Box>
+              <Box width="80px">
+                <Input
+                  type="number"
+                  value={settings.fontSize.toString()}
+                  onChange={(e) =>
+                    onChange({ ...settings, fontSize: Number(e.target.value) })
+                  }
+                />
+              </Box>
             </Box>
           </Box>
-          <Box flex="1" display="flex" alignItems="center" gap="2">
-            {/* Input tipo range nativo (HTML) porque Nimbus no tiene slider num�rico */}
-            <input
-              type="range"
-              min="10"
-              max="60"
-              style={{ flex: 1, cursor: 'pointer' }}
-              value={settings.fontSize}
-              onChange={(e) =>
-                onChange({ ...settings, fontSize: Number(e.target.value) })
-              }
-            />
-            <Box width="80px">
-              <Input
-                type="number"
-                value={settings.fontSize.toString()}
-                onChange={(e) =>
-                  onChange({ ...settings, fontSize: Number(e.target.value) })
-                }
-              />
-            </Box>
-          </Box>
-        </Box>
 
-          {/* Grosor de letra */}
-          <Box display="flex" alignItems="center" gap="4">
-            <Box width="30%">
-              <HelpTooltip content="Grosor de la fuente. 400 es normal, 700 es negrita.">
-                <Text fontWeight="bold">Peso (font-weight)</Text>
-              </HelpTooltip>
-            </Box>
-            <Box flex="1" display="flex" alignItems="center" gap="2">
-              {/* Input tipo range nativo (HTML) porque Nimbus no tiene slider num�rico */}
-              <input
-                type="range"
-                min="100"
-                max="900"
-                step="100"
-                style={{ flex: 1, cursor: 'pointer' }}
-                value={settings.fontWeight}
-                onChange={(e) =>
-                  onChange({ ...settings, fontWeight: Number(e.target.value) })
-                }
-              />
+          <Box display="flex" flexDirection="column" gap="2" width="50%">
+            <HelpTooltip content="Grosor de la fuente. 400 es normal, 700 es negrita.">
+              <Title as="h5">Peso (font-weight)</Title>
+            </HelpTooltip>
+            <Box display="flex" alignItems="center" gap="3">
+              <Box flex="1">
+                <input
+                  type="range"
+                  min="100"
+                  max="900"
+                  step="100"
+                  style={{ width: '100%', cursor: 'pointer' }}
+                  value={settings.fontWeight}
+                  onChange={(e) =>
+                    onChange({ ...settings, fontWeight: Number(e.target.value) })
+                  }
+                />
+              </Box>
               <Box width="80px">
                 <Input
                   type="number"
@@ -94,9 +81,9 @@ const TypographyControl: React.FC<TypographyControlProps> = ({
               </Box>
             </Box>
           </Box>
-
+        </Box>
       </Card.Body>
-    </Card >
+    </Card>
   );
 };
 
@@ -116,15 +103,7 @@ export const SettingsTypografy: React.FC<SettingsTypografyProps> = ({
   };
 
   return (
-    <Box
-      borderColor="neutral-interactive"
-      borderStyle="dashed"
-      borderWidth="1"
-      padding="4"
-      display="flex"
-      flexDirection="column"
-      gap="5"
-    >
+    <Box display="flex" flexDirection="column" gap="5">
       <Text fontSize="caption" color="neutral-textLow">
         Configurá tipo, tamaño y estilo de fuente para títulos de carruseles, y nombres de productos.
       </Text>

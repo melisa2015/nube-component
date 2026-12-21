@@ -36,6 +36,12 @@
   - **Subject**: Spanish, imperative, lowercase, ≤ 100 characters, no period.
 - No AI attribution (e.g., “Co‑Authored‑By”, “Generated with Claude”).
 
+### Atajo: commit + sincronización con repo espejo
+- Si el usuario pide **"commitear y sincronizar"**:
+  1. Revisá `git status` y `git diff` únicamente de los archivos modificados en la tarea.
+  2. Hacé `git add` y `git commit` siguiendo la convención de commits de este archivo (**sin `git push`**).
+  3. Ejecutá inmediatamente el skill `sync-mirror-repo` sobre ese commit.
+
 ## Environment Variables
 - `frontend/.env` – `VITE_API_URL`, `VITE_CLIENT_ID` (set automatically by Docker Compose).
 - `nube-sdk-carousel/.env` – `VITE_API_BASE_URL`.

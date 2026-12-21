@@ -1,4 +1,5 @@
-import { isMockEnabled } from "../debug/debugOverrides";
+// Mock deshabilitado: ?vrein_mock ya no carga el bloque mockeado.
+// import { isMockEnabled } from "../debug/debugOverrides";
 import { isForcedMockSection, mockModalBlockResponse } from "../mocks/modalBlockMock";
 import { apiClient } from "./apiClient";
 
@@ -21,7 +22,10 @@ export async function fetchModalBlock(
   console.log("Tipo de pagina: ", sectionId);
 
   const section = (sectionId ?? "").toUpperCase();
-  if (isForcedMockSection(section) || isMockEnabled()) {
+  // Mock deshabilitado: se quita `|| isMockEnabled()` para no servir el
+  // fixture con ?vrein_mock; solo las secciones forzadas usan el fixture.
+  // if (isForcedMockSection(section) || isMockEnabled()) {
+  if (isForcedMockSection(section)) {
     const block = mockModalBlockResponse[section];
     if (block) {
       return [block];

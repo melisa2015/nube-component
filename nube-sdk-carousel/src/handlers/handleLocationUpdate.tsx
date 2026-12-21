@@ -16,7 +16,8 @@ import {
 import { updateNavigationState } from "../services/NavigationService";
 import { sendApisVrein } from "../services/ApisVreinService";
 import { renderAllSlots } from "../render/renderAllSlots";
-import { renderSlotTypeModal } from "../render/renderSlotTypeModal";
+// Import deshabilitado: su única llamada está comentada más abajo.
+// import { renderSlotTypeModal } from "../render/renderSlotTypeModal";
 
 // Mismo criterio que en render/renderAllSlots.tsx: clearSlot valida literales
 // en el call site y un UISlot amplio no es asignable desde nombres runtime.

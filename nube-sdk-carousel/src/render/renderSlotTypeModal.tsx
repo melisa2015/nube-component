@@ -10,9 +10,10 @@ import { fetchSliderByStrategy } from "../apis/TrackingService";
 import { TrackingBanner } from "../types";
 import { fetchBannerByStrategy } from "../apis/TrackingBannerService";
 import { fetchPublicModalSettings } from "../apis/SettingsStoreService";
-import { mockBannerResponse } from "../mocks/bannerMock";
+// Mock deshabilitado: ?vrein_mock ya no carga el banner mockeado.
+// import { mockBannerResponse } from "../mocks/bannerMock";
 import {
-    isMockEnabled,
+    // isMockEnabled,
     resolveStoreId
 } from "../debug/debugOverrides";
 import { isForcedMockSection } from "../mocks/modalBlockMock";
@@ -170,22 +171,25 @@ export async function renderSlotTypeModal(
                 guid
             )
             : Promise.resolve({ carousels: [] }),
+        // Mock deshabilitado: ?vrein_mock ya no carga el banner mockeado; se
+        // usa siempre el banner real de la API.
         // En debug con mock activo se renderiza el banner mockeado sí o sí,
         // igual que bannerRenderer: el backend puede no tener un banner
         // configurado todavía. Con ?vrein_mock=0 va contra la API real.
-        isMockEnabled()
-            ? Promise.resolve(mockBannerResponse as TrackingBanner[])
-            : block.Block2
-                ? fetchBannerByStrategy(
-                    effectiveStoreId,
-                    strategyType,
-                    block.Block2,
-                    guid
-                ).catch((error) => {
-                    console.error("[BrainDW] Error fetching banners:", error);
-                    return [] as TrackingBanner[];
-                })
-                : Promise.resolve([] as TrackingBanner[]),
+        // isMockEnabled()
+        //     ? Promise.resolve(mockBannerResponse as TrackingBanner[])
+        //     :
+        block.Block2
+            ? fetchBannerByStrategy(
+                effectiveStoreId,
+                strategyType,
+                block.Block2,
+                guid
+            ).catch((error) => {
+                console.error("[BrainDW] Error fetching banners:", error);
+                return [] as TrackingBanner[];
+            })
+            : Promise.resolve([] as TrackingBanner[]),
     ]);
     const carousel = sliderResponse.carousels[0];
     const banner = bannerResponse[0];

@@ -128,7 +128,7 @@ gates que cortan el modal en silencio. Los tres preguntan por
    `mockModalBlockResponse.HOME.Block1` inalcanzable.
 
 Lo que el forzado **no** abre: el gate de debug de `main.tsx`. El plugin
-sigue sin registrar listeners sin `?vrein_dev=1`, y sin listeners no llega
+sigue sin registrar listeners sin `?vrein_desarrollo=1`, y sin listeners no llega
 nada a `renderSlotTypeModal`.
 
 ## 5. `src/render/renderSlotTypeModal.tsx`

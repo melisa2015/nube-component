@@ -3,9 +3,10 @@ import type { NubeSDK, UISlot } from "@tiendanube/nube-sdk-types";
 import { Banner } from "../components/Banner";
 import { fetchBannerByStrategy } from "../apis/TrackingBannerService";
 import { SlotRenderItem, TrackingBanner } from "../types";
-import { bannerSettings, mockBannerResponse } from "../mocks/bannerMock";
+// Mock deshabilitado: ?vrein_mock ya no carga banners desde el fixture.
+// import { bannerSettings, mockBannerResponse } from "../mocks/bannerMock";
 import { StrategyType } from "../services";
-import { isMockEnabled } from "../debug/debugOverrides";
+// import { isMockEnabled } from "../debug/debugOverrides";
 import { DebugSlotLabel } from "../debug/DebugSlotLabel";
 
 // Caché de la última respuesta de la API para poder re-renderizar cada
@@ -36,32 +37,43 @@ export async function getBannerData(
       response = [];
       slots = [];
 
-      // Con mock activo (?vrein_mock, default en debug) se toma el slot del
+      // Mock deshabilitado: ?vrein_mock ya no reemplaza los slots reales.
+      // Se usan siempre los banner_ids reales que llegan desde la API.
+      // Con mock activo (?vrein_mock, default en debug) se tomaba el slot del
       // config mockeado porque el backend puede no tener banner_ids
-      // habilitados todavía. Con ?vrein_mock=0 se usan los banner_ids reales.
-      const slotsSource = isMockEnabled()
-        ? (bannerSettings[strategyType as keyof typeof bannerSettings] ?? [])
-            .flatMap((config) =>
-              (config.banners ?? []).map((banner) => ({
-                slot: banner.slot,
-                banner_ids: [banner.banner_id]
-              }))
-            )
-        : bannerSlots;
+      // habilitados todavía. Con ?vrein_mock=0 se usaban los banner_ids reales.
+      // const slotsSource = isMockEnabled()
+      //   ? (bannerSettings[strategyType as keyof typeof bannerSettings] ?? [])
+      //       .flatMap((config) =>
+      //         (config.banners ?? []).map((banner) => ({
+      //           slot: banner.slot,
+      //           banner_ids: [banner.banner_id]
+      //         }))
+      //       )
+      //   : bannerSlots;
+      const slotsSource = bannerSlots;
 
        for (const { slot, banner_ids } of slotsSource) {
          const slotName = slot as UISlot;
          const slotResponse: TrackingBanner[] = [];
 
         for (const banner_id of banner_ids) {
-          const banners = isMockEnabled()
-            ? mockBannerResponse
-            : await fetchBannerByStrategy(
-                storeId,
-                strategyType as StrategyType,
-                banner_id,
-                guid
-              );
+          // Mock deshabilitado: ?vrein_mock ya no sirve datos mock; se consulta
+          // siempre la API real.
+          // const banners = isMockEnabled()
+          //   ? mockBannerResponse
+          //   : await fetchBannerByStrategy(
+          //       storeId,
+          //       strategyType as StrategyType,
+          //       banner_id,
+          //       guid
+          //     );
+          const banners = await fetchBannerByStrategy(
+            storeId,
+            strategyType as StrategyType,
+            banner_id,
+            guid
+          );
 
           slotResponse.push(...banners);
         }

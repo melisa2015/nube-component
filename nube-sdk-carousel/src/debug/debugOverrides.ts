@@ -2,7 +2,8 @@ import type { NubeSDKState } from "@tiendanube/nube-sdk-types";
 import type AsyncStorageService from "../services/AsyncStorageService";
 import {
   resolveDebugMode,
-  resolveMockMode,
+  // Mock deshabilitado: ?vrein_mock ya no activa datos mock.
+  // resolveMockMode,
   resolveOverrideMode,
 } from "./debugMode";
 
@@ -30,15 +31,16 @@ export const DEBUG_CAROUSEL_OVERRIDE_ID: string | null = import.meta.env.DEV ? "
 export interface IDebugOverrides {
   /** Gate maestro. Si es false, todo lo demás queda en null/false. */
   debug: boolean;
-  /** Servir banners desde el fixture en vez de la API real. */
-  useMock: boolean;
+  // Mock deshabilitado: ?vrein_mock ya no se resuelve.
+  // /** Servir banners desde el fixture en vez de la API real. */
+  // useMock: boolean;
   /** Tienda de QA a usar en lugar de la real, o null para usar la real. */
   storeIdOverride: string | null;
 }
 
 const INACTIVE: IDebugOverrides = {
   debug: false,
-  useMock: false,
+  // useMock: false,
   storeIdOverride: null,
 };
 
@@ -63,14 +65,16 @@ export async function resolveDebugOverrides(
     return current;
   }
 
-  const [useMock, overridesOn] = await Promise.all([
-    resolveMockMode(state, storageService),
-    resolveOverrideMode(state, storageService),
-  ]);
+  // Mock deshabilitado: no se llama a resolveMockMode; ?vrein_mock se ignora.
+  // const [useMock, overridesOn] = await Promise.all([
+  //   resolveMockMode(state, storageService),
+  //   resolveOverrideMode(state, storageService),
+  // ]);
+  const overridesOn = await resolveOverrideMode(state, storageService);
 
   current = {
     debug: true,
-    useMock,
+    // useMock,
     storeIdOverride: overridesOn ? DEBUG_STORE_OVERRIDE_ID : null,
   };
 
@@ -83,10 +87,11 @@ export function getDebugOverrides(): IDebugOverrides {
   return current;
 }
 
-/** ¿Se sirven banners desde el fixture? Solo puede ser true con debug activo. */
-export function isMockEnabled(): boolean {
-  return current.useMock;
-}
+// Mock deshabilitado: ?vrein_mock ya no se resuelve; los datos mock no se cargan.
+// /** ¿Se sirven banners desde el fixture? Solo puede ser true con debug activo. */
+// export function isMockEnabled(): boolean {
+//   return current.useMock;
+// }
 
 /**
  * Store real -> store de QA cuando el override está activo.

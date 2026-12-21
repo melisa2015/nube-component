@@ -27,7 +27,8 @@ export class ApiClient {
     method: HttpMethod,
     path: string,
     body?: unknown,
-    extraHeaders?: Record<string, string>
+    extraHeaders?: Record<string, string>,
+    responseType: "json" | "text" = "json"
   ): Promise<T> {
     const url = `${this.baseUrl}${path}`;
     const init: RequestInit = {
@@ -53,11 +54,19 @@ export class ApiClient {
       return undefined as T;
     }
 
+    if (responseType === "text") {
+      return (await response.text()) as T;
+    }
+
     return response.json();
   }
 
   get<T>(path: string, extraHeaders?: Record<string, string>): Promise<T> {
     return this.request<T>("GET", path, undefined, extraHeaders);
+  }
+
+  getText(path: string, extraHeaders?: Record<string, string>): Promise<string> {
+    return this.request<string>("GET", path, undefined, extraHeaders, "text");
   }
 
   post<T>(path: string, body?: unknown, extraHeaders?: Record<string, string>): Promise<T> {

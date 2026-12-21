@@ -69,12 +69,12 @@ export async function App(nube: NubeSDK) {
     const storeId = initialState.store.id.toString();
 
     // El plugin (carruseles, banners, skeletons) solo opera para usuarios con
-    // el modo debug activo (?vrein_desarrollo=1). En producción no se registra
+    // el modo debug activo (?vrein_dev=1). En producción no se registra
     // ningún listener, ni se llama a la API de guid, ni se loguea nada.
     //
     // Además resuelve el override de QA (?vrein_override), que queda en
     // null/false mientras el debug esté inactivo. ?vrein_mock está deshabilitado:
-    // con ?vrein_desarrollo=1 se cargan siempre los banners y datos reales.
+    // con ?vrein_dev=1 se cargan siempre los banners y datos reales.
     if (!(await resolveDebugOverrides(initialState, storageService)).debug) {
       console.log(DEBUG_INACTIVE_LOG);
       return;

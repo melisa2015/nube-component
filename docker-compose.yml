@@ -3,7 +3,7 @@ services:
     image: postgres:16-alpine
     environment:
       - POSTGRES_USER=vrein
-      - POSTGRES_PASSWORD=vrein_dev_password
+      - POSTGRES_PASSWORD=vrein_desarrollo_password
       - POSTGRES_DB=vrein_carousel
     ports:
       - "5432:5432"

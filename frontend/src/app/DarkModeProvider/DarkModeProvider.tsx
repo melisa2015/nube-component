@@ -1,21 +1,12 @@
 import { ThemeProvider } from '@nimbus-ds/styles';
 import {
   useState,
-  createContext,
   useCallback,
   useMemo,
   useEffect,
   ReactNode,
 } from 'react';
-
-interface IDarkModeContext {
-  darkMode: boolean;
-  toggleDarkMode: () => void;
-}
-
-export const DarkModeContext = createContext<IDarkModeContext>(
-  null as unknown as IDarkModeContext,
-);
+import { DarkModeContext } from './DarkModeContext';
 
 interface IDarkModeProvider {
   children: ReactNode;

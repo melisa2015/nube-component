@@ -4,6 +4,7 @@
 
 ## Sources scanned
 
+- .opencode\skills
 - C:\Users\diloog01\.config\opencode\skills
 
 ## Contract
@@ -16,12 +17,16 @@
 
 | Skill | Trigger / description | Scope | Path |
 | --- | --- | --- | --- |
+| `auditoria-deploy` | Audita seguridad, variables de entorno, contratos con backend y ejecuta las verificaciones de build/lint antes de un commit o despliegue. Usar cuando el usuario pida auditar, revisar o preparar para producción. | project | `C:\Users\diloog01\PROYECTOS\proyecto-componente-integracion\render-proyecto-frontend\.opencode\skills\auditoria-deploy\SKILL.md` |
 | `chained-pr` | Trigger: PRs over 400 lines, stacked PRs, review slices. Split oversized changes into chained PRs that protect review focus. | user | `C:\Users\diloog01\.config\opencode\skills\chained-pr\SKILL.md` |
 | `cognitive-doc-design` | Design docs that reduce cognitive load. Trigger: writing guides, READMEs, RFCs, onboarding, architecture, or review-facing docs. | user | `C:\Users\diloog01\.config\opencode\skills\cognitive-doc-design\SKILL.md` |
 | `go-testing` | Trigger: Go tests, go test coverage, Bubbletea teatest, golden files. Apply focused Go testing patterns. | user | `C:\Users\diloog01\.config\opencode\skills\go-testing\SKILL.md` |
 | `judgment-day` | Trigger: judgment day, dual review, adversarial review, juzgar. Run explicit blind dual review with at most two scoped fix/re-judgment rounds. | user | `C:\Users\diloog01\.config\opencode\skills\judgment-day\SKILL.md` |
+| `nimbus-admin` | Estándares para desarrollar pantallas y componentes en el panel admin (frontend/) usando @nimbus-ds/* e i18next. Usar siempre antes de tocar archivos dentro de frontend/. | project | `C:\Users\diloog01\PROYECTOS\proyecto-componente-integracion\render-proyecto-frontend\.opencode\skills\nimbus-admin\SKILL.md` |
+| `nubesdk-widget` | Reglas estrictas para el widget storefront (nube-sdk-carousel/) ejecutado en Web Worker con NubeSDK. Usar siempre antes de tocar archivos en nube-sdk-carousel/. | project | `C:\Users\diloog01\PROYECTOS\proyecto-componente-integracion\render-proyecto-frontend\.opencode\skills\nubesdk-widget\SKILL.md` |
 | `skill-creator` | Trigger: new skills, agent instructions, documenting AI usage patterns. Create LLM-first skills with valid frontmatter. | user | `C:\Users\diloog01\.config\opencode\skills\skill-creator\SKILL.md` |
 | `skill-improver` | Trigger: improve skills, audit skills, refactor skills, skill quality. Audit and upgrade existing LLM-first skills. | user | `C:\Users\diloog01\.config\opencode\skills\skill-improver\SKILL.md` |
+| `sync-backend-api` | Verifica rutas, headers, DTOs y respuestas en el repositorio de backend antes de crear o modificar llamadas HTTP en frontend/ o nube-sdk-carousel/. | project | `C:\Users\diloog01\PROYECTOS\proyecto-componente-integracion\render-proyecto-frontend\.opencode\skills\sync-backend-api\SKILL.md` |
 | `work-unit-commits` | Plan commits as reviewable work units. Trigger: commit splitting, chained PRs, or keeping tests and docs with code. | user | `C:\Users\diloog01\.config\opencode\skills\work-unit-commits\SKILL.md` |
 
 ## Loading protocol

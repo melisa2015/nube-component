@@ -7,6 +7,7 @@
 
 ## Commit Conventions
 - Always use the `commits` skill (auto‑enforced).
+- Usá también la skill `commit-local` para asegurar staging selectivo y commit local independiente.
 - Format: `<type>(<scope>): <subject>`
   - **Scopes**: `frontend`, `carousel`, `repo`
   - **Subject**: Spanish, imperative, lowercase, ≤ 100 characters, no period.

@@ -12,7 +12,7 @@ import AsyncStorageService from "./AsyncStorageService";
  * - SEARCH: searchTerm, lastCategory, zipCode
  */
 
-export type StrategyType = 'home' | 'product' | 'category' | 'search';
+export type StrategyType = 'home' | 'product' | 'category' | 'search' | 'no-search';
 
 export interface IStrategyContext {
   // HOME

@@ -16,8 +16,7 @@ import {
 import { updateNavigationState } from "../services/NavigationService";
 import { sendApisVrein } from "../services/ApisVreinService";
 import { renderAllSlots } from "../render/renderAllSlots";
-// Import deshabilitado: su única llamada está comentada más abajo.
-// import { renderSlotTypeModal } from "../render/renderSlotTypeModal";
+import { renderSlotTypeModal } from "../render/renderSlotTypeModal";
 
 // Mismo criterio que en render/renderAllSlots.tsx: clearSlot valida literales
 // en el call site y un UISlot amplio no es asignable desde nombres runtime.
@@ -55,9 +54,11 @@ export async function handleLocationUpdate(
   try {
     const { strategyType, context } = await contextBuilder.buildContext(state);
 
-    //await renderSlotTypeModal(nube, storeId, strategyType, context, guid, storageService);
+    await renderSlotTypeModal(nube, storeId, strategyType, context, guid, storageService);
 
-    await renderAllSlots(nube, storeId, strategyType, context, guid);
+    if (strategyType !== 'search') {
+      await renderAllSlots(nube, storeId, strategyType, context, guid);
+    }
 
     await updateNavigationState(state, storageService);
 

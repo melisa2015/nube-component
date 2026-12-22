@@ -20,8 +20,15 @@ interface IPublicSliderConfig {
   sliders: ISliderSlot[];
 }
 
+export type PublicStrategyKey =
+  | "home"
+  | "product"
+  | "category"
+  | "search"
+  | "noSearch";
+
 export type PublicSliderResponse = Partial<
-  Record<StrategyType, IPublicSliderConfig[]>
+  Record<PublicStrategyKey, IPublicSliderConfig[]>
 >;
 
 interface BannerPosition {
@@ -41,7 +48,7 @@ interface IBannerStrategySettings {
 }
 
 export type PublicBannerResponse = Partial<
-  Record<StrategyType, IBannerStrategySettings[]>
+  Record<PublicStrategyKey, IBannerStrategySettings[]>
 >;
 
 // Mismo shape que IModalStrategiesResponse del panel admin y que

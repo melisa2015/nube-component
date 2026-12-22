@@ -168,7 +168,7 @@ export interface AddedProductInfo {
   isPurchase?: boolean;
 }
 
-export type StrategyType = "home" | "product" | "category" | "search";
+export type StrategyType = "home" | "product" | "category" | "search" | "no-search";
 
 // Nuevo tipo para el slot
 export interface PublicSliderSlot {

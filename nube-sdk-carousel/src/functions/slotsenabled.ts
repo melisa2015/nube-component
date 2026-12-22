@@ -13,11 +13,13 @@ export async function getSlotsEnabled(
     fetchPublicBannerSettings(storeId)
   ]); console.log("CONFIG: ", {sliderConfig, bannerConfig})
 
-  const enabledSliderStrategy = sliderConfig[strategyType]?.find(
+  const configKey = strategyType === "no-search" ? "noSearch" : strategyType;
+
+  const enabledSliderStrategy = sliderConfig[configKey]?.find(
     (item) => item.enabled === true
   );
 
-  const enabledBannerStrategy = bannerConfig[strategyType]?.find(
+  const enabledBannerStrategy = bannerConfig[configKey]?.find(
     (item) => item.enabled === true
   );
 

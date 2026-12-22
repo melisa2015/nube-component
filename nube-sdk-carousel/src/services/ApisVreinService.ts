@@ -1,5 +1,5 @@
 import type { NubeSDK, NubeSDKState, Category, ProductPageData, ProductDetails, Search, SearchPage, WithProductList, AppLocation, Customer } from '@tiendanube/nube-sdk-types';
-import { renderCarouselPorSlot } from '../render/carouselRenderer';
+import { renderAllSlots } from '../render/renderAllSlots';
 import { categoryViewedPersistence, productViewedPersistence, searchResultsPersistence, searchEmptyPersistence } from '../apis/PersistenceServiceV2';
 import { carouselClickMetrics } from '../apis/MetricsServiceV2';
 import { categoryViewCapture, productViewCapture } from '../apis/CaptureServiceV2';
@@ -148,9 +148,8 @@ export async function sendApisVrein(params: sendApisVreinParams) {
             const data = page?.data as WithProductList;
             const res = data?.products?.length || 0;
 
-            // Tracking track
-            const carouselsearch = await renderCarouselPorSlot(nube, storeId, strategyType, context, guid);
-            if (carouselsearch.length == 0) { console.log('[BrainDW] No llamar capture'); }
+            const effectiveStrategy: StrategyType = res === 0 ? 'no-search' : 'search';
+            await renderAllSlots(nube, storeId, effectiveStrategy, context, guid);
 
             if (res > 0) {
                 // Persistencia: search_results

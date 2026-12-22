@@ -9,7 +9,10 @@ import { fetchModalBlock } from "../apis/TrackingModalService";
 import { fetchSliderByStrategy } from "../apis/TrackingService";
 import { TrackingBanner } from "../types";
 import { fetchBannerByStrategy } from "../apis/TrackingBannerService";
-import { fetchPublicModalSettings } from "../apis/SettingsStoreService";
+import {
+    fetchPublicModalSettings,
+    fetchPublicSliderSettings
+} from "../apis/SettingsStoreService";
 // Mock deshabilitado: ?vrein_mock ya no carga el banner mockeado.
 // import { mockBannerResponse } from "../mocks/bannerMock";
 import {
@@ -81,6 +84,10 @@ function parseSlotDate(value: string): number | null {
   return new Date(year, month - 1, day, hour, minute, second).getTime();
 }
 
+function normalizeSectionId(sectionId: string): string {
+    return sectionId.replace(/-PU(\d+)$/, "-$1");
+}
+
 export async function renderSlotTypeModal(
     nube: NubeSDK,
     storeId: string,
@@ -139,6 +146,19 @@ export async function renderSlotTypeModal(
     const variant: "modal" | "slider" =
         block.Type === "slider" ? "slider" : "modal";
 
+    const normalizedBlock1 = normalizeSectionId(block.Block1 ?? "");
+    const normalizedBlock2 = normalizeSectionId(block.Block2 ?? "");
+    const hasModalSection = Boolean(normalizedBlock1 || normalizedBlock2);
+    // TODO: quitar override temporal BDW-Home-Carrusel-5
+    const modalCarouselSectionId = hasModalSection
+        ? "BDW-Home-Carrusel-5"
+        : undefined;
+    console.log("[BrainDW] Modal section ids:", {
+        block1: normalizedBlock1,
+        block2: normalizedBlock2,
+        carouselSectionId: modalCarouselSectionId
+    });
+
     if (block.Expiration === "True") {
         const now = Date.now();
         const from = parseSlotDate(block.AvailableFrom);
@@ -161,29 +181,41 @@ export async function renderSlotTypeModal(
         return;
     }
 
+    const sliderConfigKey = strategyType === "no-search" ? "noSearch" : strategyType;
+    let slidersEnabled = false;
+    if (hasModalSection) {
+        try {
+            const sliderSettings = await fetchPublicSliderSettings(storeId);
+            slidersEnabled = Boolean(
+                sliderSettings[sliderConfigKey]?.some((item) => item.enabled === true)
+            );
+        } catch (error) {
+            console.error("[BrainDW] Error fetching slider settings:", error);
+        }
+    }
+    if (hasModalSection && !slidersEnabled) {
+        console.log(
+            `[BrainDW] Sliders deshabilitados en admin para ${strategyType}; no se pide carrusel del modal.`
+        );
+    }
+
     const [sliderResponse, bannerResponse] = await Promise.all([
-        block.Block1
+        slidersEnabled && modalCarouselSectionId
             ? fetchSliderByStrategy(
                 effectiveStoreId,
                 strategyType,
                 context,
-                block.Block1,
+                modalCarouselSectionId,
                 guid
             )
             : Promise.resolve({ carousels: [] }),
         // Mock deshabilitado: ?vrein_mock ya no carga el banner mockeado; se
         // usa siempre el banner real de la API.
-        // En debug con mock activo se renderiza el banner mockeado sí o sí,
-        // igual que bannerRenderer: el backend puede no tener un banner
-        // configurado todavía. Con ?vrein_mock=0 va contra la API real.
-        // isMockEnabled()
-        //     ? Promise.resolve(mockBannerResponse as TrackingBanner[])
-        //     :
-        block.Block2
+        normalizedBlock2
             ? fetchBannerByStrategy(
                 effectiveStoreId,
                 strategyType,
-                block.Block2,
+                normalizedBlock2,
                 guid
             ).catch((error) => {
                 console.error("[BrainDW] Error fetching banners:", error);
@@ -193,7 +225,8 @@ export async function renderSlotTypeModal(
     ]);
     const carousel = sliderResponse.carousels[0];
     const banner = bannerResponse[0];
-    const hasCarousel = !!carousel && (carousel.products?.length ?? 0) > 0;
+    const hasCarousel =
+        slidersEnabled && !!carousel && (carousel.products?.length ?? 0) > 0;
     // Ancho único del modal, responsive por estado (worker-safe). El <dialog>
     // es width: fit-content, así que necesita una medida definida para no
     // colapsar cuando el contenido (banner absoluto) no aporta ancho.
@@ -216,7 +249,7 @@ export async function renderSlotTypeModal(
         : null;
     console.log("diseño para modals: ", designSettings);
 
-    if (variant === "slider" && carousel) {
+    if (variant === "slider" && carousel && hasCarousel) {
         let isOpen = false;
         let page = 0;
         const render = () => {
@@ -244,8 +277,15 @@ export async function renderSlotTypeModal(
         return;
     }
 
-    if (variant === "slider" && !carousel) {
+    if (variant === "slider") {
         console.log("[BrainDW] Dropdown variant sin carousel; no se renderiza.");
+        return;
+    }
+
+    if (!hasCarousel && !banner) {
+        console.log(
+            "[BrainDW] Modal sin contenido (sin carrusel ni banner); no se renderiza."
+        );
         return;
     }
 
@@ -312,7 +352,7 @@ export async function renderSlotTypeModal(
         if (banner) {
             children.push(
                 <Banner
-                    sectionId={banner.Section || block.Block2 || ""}
+                    sectionId={banner.Section || normalizedBlock2 || ""}
                     title={banner.Title}
                     images={banner.Images}
                     smartCountdown={banner.SmartCountdown}
@@ -326,10 +366,6 @@ export async function renderSlotTypeModal(
     };
 
     const buildModalContent = (children: NubeComponent[]) => {
-        if (children.length === 0) {
-            return <></>;
-        }
-
         if (!hasCarousel && banner) {
             return (
                 <Container
@@ -398,7 +434,5 @@ export async function renderSlotTypeModal(
 
     renderModal();
 
-    if (hasCarousel || banner) {
-        await storageService?.setModalShown(sectionId);
-    }
+    await storageService?.setModalShown(sectionId);
 }

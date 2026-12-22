@@ -39,20 +39,28 @@ export async function sendApisVrein(params: sendApisVreinParams) {
 
     switch (strategyType) {
         case 'category': {
-            const category = state.location.page?.data as Category;
+            const category = state.location.page?.data as Category | undefined;
 
-            // Persistencia: category_view
-            await categoryViewedPersistence({
-                ...basePayload,
-                categoryId: category?.id,
-                categoryName: category?.name,
-            });
+            // Persistencia: category_view (aislada para no bloquear el capture)
+            if (category?.id != null) {
+                try {
+                    await categoryViewedPersistence({
+                        ...basePayload,
+                        categoryId: category.id,
+                        categoryName: category.name ?? '',
+                    });
+                } catch (error) {
+                    console.error('[BrainDW] categoryViewedPersistence failed:', error);
+                }
+            } else {
+                console.warn('[BrainDW] category page without data, skipping persistence');
+            }
 
-            // Capture: category_view
+            // Capture: category_view (fallback seguro cuando falta el id)
             await categoryViewCapture({
                 store_id: state.store.id.toString(),
                 guid,
-                categoryCode: (state.location.page.data as Category).id.toString()
+                categoryCode: category?.id != null ? String(category.id) : '',
             });
             break;
         }
@@ -73,37 +81,47 @@ export async function sendApisVrein(params: sendApisVreinParams) {
                 console.log('[BrainDW] Parametros obtenidos por url: ', { productId, shelfId, type });
             }
 
-            const details = state.location.page.data as ProductPageData;
-            const product = details?.product as ProductDetails;
+            const details = state.location.page?.data as ProductPageData | undefined;
+            const product = details?.product as ProductDetails | undefined;
+
+            if (!product) {
+                console.warn('[BrainDW] product page without product data, skipping product_view');
+                break;
+            }
 
             const result = await fetchProductByIdv2(product.id, state.store.id);
 
-            const categories: CategoryProduct[] = result.product.categories;
+            const categories: CategoryProduct[] = result?.product?.categories ?? [];
 
             const categoryx =
                 categories.find(cat => cat.parent !== null) ??
-                categories[0];
+                categories?.[0];
 
             const categoryData = categoryx && {
                 id: categoryx.id,
-                name: categoryx.name.es,
+                name: categoryx.name?.es,
             };
 
-            const categoryid = categoryData.id.toString();
-            const categoryname = categoryData.name;
+            const categoryid = categoryData?.id ? String(categoryData.id) : "";
+            const categoryname = categoryData?.name;
+            const price = product?.variants?.[0]?.price ?? null;
 
-            // Persistencia: product_view
-            await productViewedPersistence({
-                ...basePayload,
-                productId: product.id.toString(),
-                productName: product?.name?.es,
-                price: product?.variants[0].price,
-                brand: product?.brand,
-                categoryName: categoryname,
-                categoryId: categoryid,
-                imageUrl: product?.images?.[0]?.src || '',
-                productUrl: state.location.url,
-            });
+            // Persistencia: product_view (aislada para no bloquear capture ni métricas)
+            try {
+                await productViewedPersistence({
+                    ...basePayload,
+                    productId: product.id.toString(),
+                    productName: product?.name?.es,
+                    price,
+                    brand: product?.brand,
+                    categoryName: categoryname,
+                    categoryId: categoryid,
+                    imageUrl: product?.images?.[0]?.src || '',
+                    productUrl: state.location.url,
+                });
+            } catch (error) {
+                console.error('[BrainDW] productViewedPersistence failed:', error);
+            }
 
             // Capture: product_view
             await productViewCapture({
@@ -116,7 +134,7 @@ export async function sendApisVrein(params: sendApisVreinParams) {
                     url: state.location.url,
                     brand: product?.brand,
                     categoryCode: categoryid,
-                    price: product?.variants[0].price,
+                    price: price ?? '',
                 }
             });
 
@@ -143,7 +161,10 @@ export async function sendApisVrein(params: sendApisVreinParams) {
         }
 
         case 'search': {
-            const search = (state.location.queries as Search).q;
+            const search =
+                (state.location.queries as Search | undefined)?.q ??
+                new URLSearchParams(new URL(url).search).get('q') ??
+                '';
             const page = state.location.page as SearchPage;
             const data = page?.data as WithProductList;
             const res = data?.products?.length || 0;

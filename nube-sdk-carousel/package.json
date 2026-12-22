@@ -12,6 +12,7 @@
     "build:custom": "node scripts/build.js",
     "preview": "vite preview",
     "lint": "eslint src --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "test": "vitest run",
     "test:params": "echo 'Test URL: http://localhost:8080/main.min.js?store_id=123&hash=pruebaio_produccion_hbywz&branchOffice=1'",
     "copy-all": "xcopy /y /s /e dist\\* public\\"
   },
@@ -35,6 +36,7 @@
     "eslint-plugin-react-refresh": "^0.4.3",
     "terser": "^5.46.0",
     "typescript": "^5.0.2",
-    "vite": "^4.4.5"
+    "vite": "^4.4.5",
+    "vitest": "1.6.1"
   }
 }

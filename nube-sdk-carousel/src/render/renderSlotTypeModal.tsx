@@ -33,6 +33,15 @@ import {
 
 //console.log("THEME NATIVO GENERICO: ", theme);
 
+/**
+ * Estrategia tal como la resuelve el modal contra el backend.
+ *
+ * El `StrategyType` global sigue usando `"category"` para el resto de la app,
+ * pero el `sectionId` del modal (`/modal/block/public`, storage de ShowOnce)
+ * espera `"plp"`. Esta es la única frontera donde se traduce.
+ */
+type ModalStrategy = "home" | "product" | "plp" | "search" | "no-search";
+
 const Container = styled(Box)`
   background-color: ${theme.color.main.background};
 
@@ -96,7 +105,12 @@ export async function renderSlotTypeModal(
     guid: string,
     storageService?: AsyncStorageService
 ) {
-    const sectionId = strategyType.toUpperCase();
+    // El backend del modal nombra la categoría como "plp"; el resto de la app
+    // mantiene "category". La traducción vive solo acá, para el sectionId del
+    // modal, y no toca el `strategyType` que usan slider/banner.
+    const modalStrategy: ModalStrategy =
+        strategyType === "category" ? "plp" : strategyType;
+    const sectionId = modalStrategy.toUpperCase();
     const forcedMock = isForcedMockSection(sectionId);
 
     // El worker persiste entre navegaciones: el contador del modal de la página

@@ -27,6 +27,7 @@
 | `skill-creator` | Trigger: new skills, agent instructions, documenting AI usage patterns. Create LLM-first skills with valid frontmatter. | user | `C:\Users\diloog01\.config\opencode\skills\skill-creator\SKILL.md` |
 | `skill-improver` | Trigger: improve skills, audit skills, refactor skills, skill quality. Audit and upgrade existing LLM-first skills. | user | `C:\Users\diloog01\.config\opencode\skills\skill-improver\SKILL.md` |
 | `sync-backend-api` | Verifica rutas, headers, DTOs y respuestas en el repositorio de backend antes de crear o modificar llamadas HTTP en frontend/ o nube-sdk-carousel/. | project | `C:\Users\diloog01\PROYECTOS\proyecto-componente-integracion\render-proyecto-frontend\.opencode\skills\sync-backend-api\SKILL.md` |
+| `sync-mirror-repo` | Sincroniza commits de render-proyecto-frontend al repo espejo ../../vrein-componentes-all/vrein-components/vrein-components usando git format-patch + git am --3way --ignore-date, conservando autor y mensaje, fechando con la hora actual, limpiando el parche temporal y sin hacer git push. Usar cuando el usuario pida sincronizar, replicar, copiar o "espejar" commits hacia vrein-components. | project | `C:\Users\diloog01\PROYECTOS\proyecto-componente-integracion\render-proyecto-frontend\.opencode\skills\sync-mirror-repo\SKILL.md` |
 | `work-unit-commits` | Plan commits as reviewable work units. Trigger: commit splitting, chained PRs, or keeping tests and docs with code. | user | `C:\Users\diloog01\.config\opencode\skills\work-unit-commits\SKILL.md` |
 
 ## Loading protocol

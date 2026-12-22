@@ -1,8 +1,11 @@
 {
+  "$schema": "https://opencode.ai/config.json",
   "instructions": ["AGENTS.md"],
+  "lsp": true,
   "permission": {
     "external_directory": {
-      "../deploy-shopify-tiendanube/shopify-tn/**": "allow"
+      "../deploy-shopify-tiendanube/shopify-tn/**": "allow",
+      "../../vrein-componentes-all/vrein-components/vrein-components/**": "allow"
     }
   },
   "mcp": {
@@ -10,7 +13,7 @@
       "context7": {
         "type": "local",
         "command": ["npx", "-y", "@upstash/context7-mcp"],
-        "disabled": false
+        "enabled": true
       }
     }
   }

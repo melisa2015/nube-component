@@ -157,8 +157,23 @@ export async function renderSlotTypeModal(
     }
 
     const block = modalBlock[0];
-    const variant: "modal" | "slider" =
-        block.Type === "slider" ? "slider" : "modal";
+    // `Type` llega como "SLIDER"/"MODAL" (o variantes en minúscula) desde la
+    // API; normalizamos para no depender de mayúsculas/minúsculas ni espacios.
+    const blockType = (block.Type || "").trim().toLowerCase();
+    let variant: "modal" | "slider";
+    if (blockType === "slider") {
+        variant = "slider";
+    } else if (blockType === "modal") {
+        variant = "modal";
+    } else {
+        // Fallback explícito: valores desconocidos o vacíos se comportan como
+        // modal, que es el formato base del bloque.
+        console.warn(
+            `[BrainDW] Type de block desconocido ("${block.Type ?? ""}"); usando fallback "modal".`
+        );
+        variant = "modal";
+    }
+    console.log("[BrainDW] Modal block type:", { raw: block.Type, blockType, variant });
 
     const normalizedBlock1 = normalizeSectionId(block.Block1 ?? "");
     const normalizedBlock2 = normalizeSectionId(block.Block2 ?? "");

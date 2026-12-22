@@ -3,6 +3,10 @@ name: nubesdk-widget
 description: Reglas estrictas para el widget storefront (nube-sdk-carousel/) ejecutado en Web Worker con NubeSDK. Usar siempre antes de tocar archivos en nube-sdk-carousel/.
 ---
 
+## Referencias oficiales
+- Documentación actualizada en tiempo real: `https://tiendanube.dev/apps.md`
+- Índice rápido: `https://tiendanube.dev/llms.txt`
+
 ## Reglas críticas del entorno Web Worker
 1. **PROHIBIDO** usar `window`, `document`, APIs del DOM, `localStorage` o `sessionStorage`. Usar exclusivamente `AsyncStorageService` del SDK.
 2. **PROHIBIDO** usar hooks de React (`useState`, `useEffect`, `useRef`, etc.). Todos los componentes deben ser funciones puras.
